@@ -46,7 +46,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
 displayList = fcn_AnimateCar3D_fillDisplayList(Instance='ego', MeshID='sample', Pose=[0 0 0], ...
-    WheelSpin=[1 1 1 1], SteerAngle=[0.1 0.08], LightStates=struct('Headlights','low'), Time=1.5);
+    WheelSpin=[1 1 1 1], SteerAngle=[0.1 0.08], Signals=struct('LowBeam',true), Time=1.5);
 displayList = fcn_AnimateCar3D_fillDisplayList(Instance={'car1','car2'}, MeshID='sample', ...
     Pose=[12 3.5 0; -10 -3.5 pi], Tier={'near','middle'}, Color=[0.9 0.1 0.1], AppendTo=displayList);
 farNames = compose('far%d', (1:50)');
@@ -72,7 +72,7 @@ assert(isequal(displayList.Objects(1).Pose, [0 0 0 0 0 0]));
 assert(isequal(displayList.Objects(3).Pose, [-10 -3.5 0 0 0 pi]));
 assert(isequal(displayList.Objects(2).Color, [0.9 0.1 0.1]));
 assert(all(isnan(displayList.Objects(1).Color)));
-assert(strcmp(displayList.Objects(1).LightStates.Headlights,'low'));
+assert(displayList.Objects(1).Signals.LowBeam);
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));

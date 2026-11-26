@@ -530,7 +530,7 @@ fieldRows = {
     'BodyRoll',    false, 1,     'double', 'rad',   'body roll on its wheels, + right side down'
     'BodyPitch',   false, 1,     'double', 'rad',   'body pitch, + nose down'
     'BodyHeave',   false, 1,     'double', 'm',     'body heave, + up'
-    'LightStates', false, 1,     'struct', '-',     'light states (a K x 1 structure array, as from fcn_CarMesh3D_loadMotionCSV)'
+    'Signals', false, 1,     'struct', '-',     'light states (a K x 1 structure array, as from fcn_CarMesh3D_loadMotionCSV)'
     'PathColor',   false, [3 1], 'double', '-',     'path line color at each instant: K x 3 RGB, or K x 1 values colored through PathColormap'
     'PathMarker',  false, 1,     'double', '-',     'path line markers: 0 none; n for MarkerStyles{n} (display criteria)'
     };
@@ -599,7 +599,7 @@ end % Ends fcn_INTERNAL_motionList
 function motion = fcn_INTERNAL_emptyMotion
 % One full motion, with every field the selector reads
 motion = struct('Time',zeros(0,1), 'Pose',zeros(0,6), 'WheelSpin',[], 'SteerAngle',[], ...
-    'WheelLift',[], 'BodyRoll',[], 'BodyPitch',[], 'BodyHeave',[], 'LightStates',[], 'PathColor',[], 'PathMarker',[]);
+    'WheelLift',[], 'BodyRoll',[], 'BodyPitch',[], 'BodyHeave',[], 'Signals',[], 'PathColor',[], 'PathMarker',[]);
 end % Ends fcn_INTERNAL_emptyMotion
 
 %% fcn_INTERNAL_normalizeMotion

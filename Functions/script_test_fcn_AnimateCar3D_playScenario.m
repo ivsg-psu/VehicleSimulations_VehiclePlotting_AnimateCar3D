@@ -89,7 +89,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
 gifFile = [tempname '.gif'];
-playResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=2, ShowOptions=false, Caption=false, GifFile=gifFile, FigNum=figNum);
+playResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=2, FlagShowOptions=false, Caption=false, GifFile=gifFile, FigNum=figNum);
 assert(playResult.GifFrames==11 && numel(imfinfo(gifFile))==11);
 assert(isempty(findobj(playResult.Axes, 'Tag', 'AnimateCar3D centerline option')) && ...
     isempty(findall(playResult.Figure, 'Tag', 'AnimateCar3D scenario caption')));
@@ -112,15 +112,15 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
 hills = fcn_AnimateCar3D_fillExampleScenario('curvyHills', FigNum=-1);
-levelResult = fcn_AnimateCar3D_playScenario(hills, TimeStep=20, ShowOptions=false, FigNum=figNum);
+levelResult = fcn_AnimateCar3D_playScenario(hills, TimeStep=20, FlagShowOptions=false, FigNum=figNum);
 assert(~isempty(findobj(levelResult.Axes, 'Tag', 'AnimateCar3D terrain')));
 assert(isequal(get(levelResult.Axes, 'CameraUpVector'), [0 0 1]));
 lastPose = interp1(hills.Motions{1}.Time, hills.Motions{1}.Pose, levelResult.Times(end));
 assert(abs(campos(levelResult.Axes)*[0;0;1] - (lastPose(3) + 10)) < 0.5);   % (10 m above the object)
-tiltResult = fcn_AnimateCar3D_playScenario(hills, TimeStep=20, ShowOptions=false, CameraPitch=true, FigNum=figNum);
+tiltResult = fcn_AnimateCar3D_playScenario(hills, TimeStep=20, FlagShowOptions=false, CameraPitch=true, FigNum=figNum);
 upVector = get(tiltResult.Axes, 'CameraUpVector');
 assert(abs(norm(upVector) - 1) < 1e-9 && (abs(lastPose(5)) < 1e-6 || abs(upVector(3) - cos(lastPose(5))) < 1e-6));
-roadResult = fcn_AnimateCar3D_playScenario(hills, TimeStep=20, ShowOptions=false, CameraPitch='road', FigNum=figNum);
+roadResult = fcn_AnimateCar3D_playScenario(hills, TimeStep=20, FlagShowOptions=false, CameraPitch='road', FigNum=figNum);
 roadUp = get(roadResult.Axes, 'CameraUpVector');
 assert(abs(norm(roadUp) - 1) < 1e-9 && roadUp(3) > cos(atan(0.06)) - 1e-6);   % (tilted by a grade within the road's 6%)
 
@@ -138,21 +138,21 @@ lastPoseOf = @(result, motion) interp1(motion.Time, motion.Pose, result.Times(en
 bearingNow = @(result, motion) angleError(atan2d(pick(campos(result.Axes), 2) - pick(lastPoseOf(result, motion), 2), ...
     pick(campos(result.Axes), 1) - pick(lastPoseOf(result, motion), 1)) - rad2deg(pick(lastPoseOf(result, motion), size(motion.Pose, 2))), 0);
 for swingDegrees = [-90 90 0 180]
-    swingResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=10, ShowOptions=false, CameraSwing=swingDegrees, FigNum=figNum);
+    swingResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=10, FlagShowOptions=false, CameraSwing=swingDegrees, FigNum=figNum);
     assert(abs(angleError(bearingNow(swingResult, scenario.Motions{1}), swingDegrees)) < 0.5);
 end
-steadyResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=10, ShowOptions=false, CameraSwing=[-10 -170], FigNum=figNum);
+steadyResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=10, FlagShowOptions=false, CameraSwing=[-10 -170], FigNum=figNum);
 assert(abs(angleError(bearingNow(steadyResult, scenario.Motions{1}), -170)) < 0.5);   % (at the end)
-randomResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=10, ShowOptions=false, CameraSwing='random', SwingSeed=3, FigNum=figNum);
+randomResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=10, FlagShowOptions=false, CameraSwing='random', SwingSeed=3, FigNum=figNum);
 randomBearing = bearingNow(randomResult, scenario.Motions{1});
 assert(randomBearing >= -170.5 && randomBearing <= -9.5);
-repeatResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=10, ShowOptions=false, CameraSwing='random', SwingSeed=3, FigNum=figNum);
+repeatResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=10, FlagShowOptions=false, CameraSwing='random', SwingSeed=3, FigNum=figNum);
 assert(abs(bearingNow(repeatResult, scenario.Motions{1}) - randomBearing) < 1e-9);         % (the same seed, the same swing)
-handResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=10, ShowOptions=false, CameraSwing=@(t) -90 + 0*t, FigNum=figNum);
+handResult = fcn_AnimateCar3D_playScenario(scenario, TimeStep=10, FlagShowOptions=false, CameraSwing=@(t) -90 + 0*t, FigNum=figNum);
 assert(abs(angleError(bearingNow(handResult, scenario.Motions{1}), -90)) < 0.5);
 % (with tilting: on the hills, the camera looking sideways tilts by the cross slope)
 hills = fcn_AnimateCar3D_fillExampleScenario('curvyHills', FigNum=-1);
-sideResult = fcn_AnimateCar3D_playScenario(hills, TimeStep=20, ShowOptions=false, CameraPitch='vehicle', CameraSwing=-90, FigNum=figNum);
+sideResult = fcn_AnimateCar3D_playScenario(hills, TimeStep=20, FlagShowOptions=false, CameraPitch='vehicle', CameraSwing=-90, FigNum=figNum);
 lastPose = interp1(hills.Motions{1}.Time, hills.Motions{1}.Pose, sideResult.Times(end));
 sideUp = get(sideResult.Axes, 'CameraUpVector');
 lookVector = camtarget(sideResult.Axes) - campos(sideResult.Axes);

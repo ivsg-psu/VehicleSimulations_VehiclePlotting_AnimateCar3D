@@ -49,7 +49,7 @@ function liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, options)
 %
 %       liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet,...
 %           (LiveState=liveState), (Steps=n), (Criteria=criteria),...
-%           (DefaultMeshID=meshID), (CheckInterval=s), (ForceCheck=flag),...
+%           (DefaultMeshID=meshID), (CheckInterval=s), (FlagForceCheck=flag),...
 %           (DisplayDelay=s), (PlaybackSpeed=factor), (ShowTime=t),...
 %           (TimeMode=mode), (Clock=clock), (TimeOffset=s), (FrameRate=fps),...
 %           (CameraSettings=settings), (CameraFollow=instance),...
@@ -86,7 +86,7 @@ function liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, options)
 %      Default: the first mesh in meshSet.
 %
 %      CheckInterval: seconds (clock time) between folder checks [1].
-%      ForceCheck: check the folder at every step [false].
+%      FlagForceCheck: check the folder at every step [false].
 %
 %      DisplayDelay: how far behind the newest data the picture stays,
 %      seconds [1].
@@ -215,7 +215,7 @@ arguments
     options.Criteria = []               % display criteria to start with
     options.DefaultMeshID = ''          % '' for the first mesh in meshSet
     options.CheckInterval = 1           % seconds (clock) between folder checks
-    options.ForceCheck = false          % check at every step
+    options.FlagForceCheck = false          % check at every step
     options.DisplayDelay = 1            % seconds behind the newest data
     options.PlaybackSpeed = 1           % scene seconds per clock second
     options.ShowTime = []               % scene time to show now; [] from the clock
@@ -408,9 +408,9 @@ while stepCount < options.Steps
     end
 
     % 1, 2. Watch the folder; update the catalog and the criteria
-    flagForce = options.ForceCheck || liveState.Stats.Checks==0;
+    flagForce = options.FlagForceCheck || liveState.Stats.Checks==0;
     [update, liveState.WatchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=liveState.WatchState, ...
-        DefaultMeshID=defaultMeshID, MinInterval=options.CheckInterval, Force=flagForce);
+        DefaultMeshID=defaultMeshID, MinInterval=options.CheckInterval, FlagForce=flagForce);
     if update.Checked
         liveState.Stats.Checks = liveState.Stats.Checks + 1;
         flagNewData = ~isempty(update.Add) || ~isempty(update.Remove) || update.LatestTime > liveState.LatestTime;

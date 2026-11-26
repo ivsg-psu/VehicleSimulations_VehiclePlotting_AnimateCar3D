@@ -280,7 +280,7 @@ switch scenarioName
         speed = 15;
         egoMotion = fcn_AnimateCar3D_fillPathMotion(pathXY, Speed=speed, Instance='ego', FigNum=-1);
         signalOn = egoMotion.Distance >= changeStart - 1.5*speed & egoMotion.Distance <= changeStart + changeLength;
-        [egoMotion.LightStates(signalOn).TurnLeft] = deal(true);
+        [egoMotion.Signals(signalOn).TurnLeft] = deal(true);
     case 'curvyConstantSpeed'
         roadPreset = 'curvy';
         [road, centerlineOptions] = fcn_AnimateCar3D_fillRoad(Preset=roadPreset, Seed=options.Seed, FigNum=-1);
@@ -354,8 +354,8 @@ switch scenarioName
         egoMotion = fcn_AnimateCar3D_fillPathMotion(passingXY(keep,:), Speed=15, Instance='ego', FigNum=-1);
         signalLeft = egoMotion.Distance >= 15 & egoMotion.Distance <= 65;
         signalRight = egoMotion.Distance >= 115 & egoMotion.Distance <= 165;
-        [egoMotion.LightStates(signalLeft).TurnLeft] = deal(true);
-        [egoMotion.LightStates(signalRight).TurnRight] = deal(true);
+        [egoMotion.Signals(signalLeft).TurnLeft] = deal(true);
+        [egoMotion.Signals(signalRight).TurnRight] = deal(true);
         slowRows = pathS >= 40 & pathS <= 185;   % (ends before the ego does)
         slowMotion = fcn_AnimateCar3D_fillPathMotion(pathXY(slowRows,:), Speed=8, Instance='slow', FigNum=-1);
         extraRows = struct('instance','slow', 'role','traffic', 'meshID','sample', 'color',[0.45 0.45 0.48]);
@@ -398,7 +398,7 @@ switch scenarioName
         egoMotion = fcn_AnimateCar3D_fillPathMotion(pathXY, Speed=fcn_INTERNAL_curveSpeeds(pathXY, pathS, 12, 2.5, 2.0, 3.0, 10), ...
             Instance='ego', FigNum=-1);
         signalLeft = pathXY(:,1) > 110 & pathXY(:,1) < 175;            % (signal for the lane change and the turn)
-        [egoMotion.LightStates(interp1(pathS, double(signalLeft), egoMotion.Distance, 'previous', 0) > 0.5).TurnLeft] = deal(true);
+        [egoMotion.Signals(interp1(pathS, double(signalLeft), egoMotion.Distance, 'previous', 0) > 0.5).TurnLeft] = deal(true);
         % (the other car: from the exit road's far end, west along the main
         % street, straight through all three junctions)
         exitRoad = road.Roads(strcmp({road.Roads.Name}, 'exit'));

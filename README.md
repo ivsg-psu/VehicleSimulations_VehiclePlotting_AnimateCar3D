@@ -64,8 +64,8 @@ Exactly one copy of CarMesh3D is kept on the MATLAB path; the demo script remove
 
 | Setting in `script_demo_AnimateCar3D.m` | CarMesh3D used |
 |---|---|
-| `flag_useWorkingCarMesh3D = 0` (default) | The newest release installed in `Utilities` (`Utilities/CarMesh3D_<date>`) |
-| `flag_useWorkingCarMesh3D = 1` | A working copy, for developing both libraries together: `workingCarMesh3DFolder` if set, otherwise the folder in the environment variable `ANIMATECAR3D_CARMESH3D_PATH`, otherwise a `CarMesh3D` folder next to this one |
+| `flagUseWorkingCarMesh3D = 0` (default) | The newest release installed in `Utilities` (`Utilities/CarMesh3D_<date>`) |
+| `flagUseWorkingCarMesh3D = 1` | A working copy, for developing both libraries together: `workingCarMesh3DFolder` if set, otherwise the folder in the environment variable `ANIMATECAR3D_CARMESH3D_PATH`, otherwise a `CarMesh3D` folder next to this one |
 
 Setting `ANIMATECAR3D_CARMESH3D_PATH` (for example `setenv('ANIMATECAR3D_CARMESH3D_PATH','C:\...\CarMesh3D')`) turns the working copy on without editing the script. The script prints which copy it uses, and stores its folder in the environment variable `MATLABFLAG_ANIMATECAR3D_CARMESH3D_ROOT`.
 
@@ -77,7 +77,7 @@ Setting `ANIMATECAR3D_CARMESH3D_PATH` (for example `setenv('ANIMATECAR3D_CARMESH
 checkReport = fcn_AnimateCar3D_checkCarMesh3D(FigNum=1);   % table of results in figure 1
 ```
 
-It stops with an error that lists every failed check (or only reports them with `ThrowError=false`). It checks seven things:
+It stops with an error that lists every failed check (or only reports them with `FlagThrowError=false`). It checks seven things:
 
 | Category | Checks that... |
 |---|---|
@@ -174,7 +174,7 @@ What this shows:
 
 Making one vehicle's graphics costs about 6 to 11 ms, on a few steps a second; averaged over all steps, about 1 to 2 ms per step (6% at most). Even with one level for every middle vehicle (the "boxes far" runs), graphics are made on 2 steps of 40, because middle vehicles also come and go; so limiting the levels used would remove at most about half of these spikes. Not worth a setting for now (see [TO-DO](#to-do)).
 
-**The demonstration** (`Images/denseTraffic_1000vehicles.gif`, made by the same script, `flag_saveGif`): 1000 vehicles with detail levels for 5 s, with the tiers, merged faces, and time per step in the caption.
+**The demonstration** (`Images/denseTraffic_1000vehicles.gif`, made by the same script, `flagSaveGif`): 1000 vehicles with detail levels for 5 s, with the tiers, merged faces, and time per step in the caption.
 
 ![1000 vehicles, with detail levels](Images/denseTraffic_1000vehicles.gif)
 
@@ -248,7 +248,7 @@ fcn_AnimateCar3D_playScene([], meshSet, PlayerState=playerState, Action='clear')
 | `BodyRoll` | | K x 1 | rad | body roll on its wheels, + right side down |
 | `BodyPitch` | | K x 1 | rad | body pitch, + nose down |
 | `BodyHeave` | | K x 1 | m | body heave, + up |
-| `LightStates` | | K x 1 structure | | light states, as from `fcn_CarMesh3D_loadMotionCSV` |
+| `Signals` | | K x 1 structure | | light states, as from `fcn_CarMesh3D_loadMotionCSV` |
 | `PathColor` | | K x 3 or K x 1 | | the path line's color at each instant: K x 3 an RGB color; K x 1 a value (speed, threat, ...) colored through `PathColormap` (see [Path lines](#path-lines-step-6)) |
 | `PathMarker` | | K x 1 | | markers on the path line: 0 for none; n for the display criteria's `MarkerStyles{n}` |
 
@@ -281,7 +281,7 @@ For `'cameraView'`, set the camera for the step first, then pass `Camera=gca` (o
 
 **Hysteresis** (default 10%): an object at a tier keeps it until its size passes the tier's boundary by 10%; a vehicle moves to a finer level as soon as it grows past its level's size, and to a coarser one only once it has shrunk 10% past the boundary. The region grows by the same margin for objects already shown. This stops objects at a boundary from flickering.
 
-**Roles:** `RolesShown` (all), `AlwaysShown` (`ego`, `confederate`: drawn wherever they are), `AlwaysShowBranches` (true), `FixedTiers` (`{'ego','near'}`), `HideParentAtSplit` (true: a parent stops being drawn when its first branch splits off).
+**Roles:** `RolesShown` (all), `AlwaysShown` (`ego`, `confederate`: drawn wherever they are), `FlagAlwaysShowBranches` (true), `FixedTiers` (`{'ego','near'}`), `FlagHideParentAtSplit` (true: a parent stops being drawn when its first branch splits off).
 
 **Styles:** an object's own `color` and `alpha` from the scene list, or its role's default: confederates are tinted `ConfederateColor`; branches take their parent's color and `BranchAlpha` (0.35).
 
@@ -313,7 +313,7 @@ Each step, it watches the folder (at most once a second), updates the catalog wi
 | `Clock`, `TimeOffset` | `'posix'`, 0 | For `'exact'`: the clock the data's times use (`'posix'`, seconds since 1970 UTC; `'daySeconds'`, since local midnight; or a function handle returning the time now), plus an offset (for data whose time 0 is a known clock time) |
 | `FrameRate` | [] | The most steps per second; each step waits out the rest of 1/`FrameRate`. [] draws as fast as it can. `liveState.Stats.FramesPerSecond` reports the rate drawn |
 | `ShowTime` | `[]` | The time to show at this step, in place of the clock (scripted playback, tests) |
-| `CheckInterval`, `ForceCheck` | 1, `false` | Seconds between folder checks; check at every step |
+| `CheckInterval`, `FlagForceCheck` | 1, `false` | Seconds between folder checks; check at every step |
 | `Criteria`, `DefaultMeshID` | defaults, first mesh | The criteria to start with; the mesh of objects whose files do not name one |
 | `CameraSettings`, `CameraFollow` | `'kite'`, `'ego'` | A camera from `fcn_CarMesh3D_fillCameraSettings` (`[]` leaves the camera alone), and the instance it follows |
 | `Caption` | `true` | `true`, `false`, or extra text below the standard caption |
@@ -392,15 +392,15 @@ Path lines show where objects have been (a **trail**) and, optionally, where the
 
 ![Path line options: (a) the defaults; (b) thin previews, ribbons with a center line, a branch palette, and markers on both](Images/pathLines_options.gif)
 
-**Which objects.** When any member of a **family** (a parent and its branches) is drawn, every member's path is drawn (`BranchPaths`, on by default), so the alternatives can be compared. Other roles get paths while they are drawn if listed in `PathRoles` (for example `{'ego','pedestrian'}`). **At a split, each branch's line starts at the split point and its parent's line runs up to it**: this is fixed, not an option, so the picture is never ambiguous.
+**Which objects.** When any member of a **family** (a parent and its branches) is drawn, every member's path is drawn (`FlagBranchPaths`, on by default), so the alternatives can be compared. Other roles get paths while they are drawn if listed in `PathRoles` (for example `{'ego','pedestrian'}`). **At a split, each branch's line starts at the split point and its parent's line runs up to it**: this is fixed, not an option, so the picture is never ambiguous.
 
 **The settings** (display criteria; defaults in brackets):
 
 | Setting | Default | Choices |
 |---|---|---|
-| `BranchPaths` | true | paths for every member of a drawn family |
+| `FlagBranchPaths` | true | paths for every member of a drawn family |
 | `PathRoles` | {} | other roles with paths while drawn |
-| `PathTrail` | true | draw trails |
+| `FlagPathTrail` | true | draw trails |
 | `PathPreview` | 'none' | 'none', 'thin' (half as wide), or 'same' (as the trail). Live objects have no known future, so no preview |
 | `TrailSeconds`, `PreviewSeconds` | Inf, Inf | how far back a trail and how far ahead a preview reach |
 | `PathLineType` | 'line' | 'line' (screen lines: the same width in points at any distance), 'ribbon' (strips on the ground that shrink with distance, like paint), or 'ribbonAndLine' (a ribbon with a 1 pt line down its middle, which never breaks up far away, where a thin ribbon would) |
@@ -458,12 +458,12 @@ Roads can rise and fall and be banked, as in OpenDRIVE (`<elevationProfile>` and
 
 ![Mountain road](Images/heights_prototype.png)
 
-- **Hills** (`Elevation='hilly'`) are made the way road designers make them, from the grade: the grade is set at points about 50 m apart (spaced at random, from 20 to 100 m), never passes `MaxGrade` (6%; 12% for the mountain road), and changes by no more than `MaxGradeChange` per 100 m of road (0.35, about 20 degrees, close to AASHTO design for 25 mph roads; above 0.5, about the steepest in US federal guidance, a warning, and with `ConfirmSteep=true` a dialog). The height follows from the grade. `MaxHeightRange` caps the height from lowest to highest.
+- **Hills** (`Elevation='hilly'`) are made the way road designers make them, from the grade: the grade is set at points about 50 m apart (spaced at random, from 20 to 100 m), never passes `MaxGrade` (6%; 12% for the mountain road), and changes by no more than `MaxGradeChange` per 100 m of road (0.35, about 20 degrees, close to AASHTO design for 25 mph roads; above 0.5, about the steepest in US federal guidance, a warning, and with `FlagConfirmSteep=true` a dialog). The height follows from the grade. `MaxHeightRange` caps the height from lowest to highest.
 - **Grade eases on tight curves** (`CurveGradeRadius`, 150 m), as on mountain roads, so that most of the climbing is on the straighter parts: on a curve of radius R, the grade is at most `MaxGrade*R/150` (never below 20% of `MaxGrade`): a 20 m hairpin on a 12% road is at most 2.4%.
 - **Mountain** (`Elevation='mountain'`): uphill all the way to a summit at mid-road, then downhill all the way.
 - **Banking** (`CrossSlope='banked'`): down to the inside of each curve, in proportion to its curvature, `MaxCrossSlope` (6%) at the tightest.
 - **The mountain road** (`Preset='mountain'`): about 2 km of winding road (bends of 30 to 120 m radius, about one in six a hairpin of 18 to 25 m, in switchback pairs), never closer than 30 m to itself, mountain heights and banking by default, at random from `Seed`.
-- **The ground** (`fcn_AnimateCar3D_fillTerrain`): held just under the road and smooth everywhere else. For the mountain road, a mountain (`Shape='mountain'`): its peak rises `PeakHeight` (250 m) above the road's summit, beside it, and the road is cut and filled into its side. Grass with gentle shading, block trees kept clear of the road (see-through on the near side), the full grid within `NearDistance` (60 m) of the road and a coarse one farther out (about 4 times fewer faces). `fcn_AnimateCar3D_plotRoad`'s `ShowBanks` draws simple grassy banks instead, for a road without the ground.
+- **The ground** (`fcn_AnimateCar3D_fillTerrain`): held just under the road and smooth everywhere else. For the mountain road, a mountain (`Shape='mountain'`): its peak rises `PeakHeight` (250 m) above the road's summit, beside it, and the road is cut and filled into its side. Grass with gentle shading, block trees kept clear of the road (see-through on the near side), the full grid within `NearDistance` (60 m) of the road and a coarse one farther out (about 4 times fewer faces). `fcn_AnimateCar3D_plotRoad`'s `FlagShowBanks` draws simple grassy banks instead, for a road without the ground.
 
 ### The road under the tires
 
@@ -476,7 +476,7 @@ contacts = fcn_AnimateCar3D_getTireContacts(scenario.Road, scenario.Motions{1}.P
 plot(scenario.Motions{1}.Time, contacts.TireZ);     % the road's height under FL, RL, RR, FR
 ```
 
-The pose is the rear axle's center on the ground (as in CarMesh3D); the tires sit at the wheelbase and half the track to each side (from `VehicleSpec`, or `Wheelbase`, `TrackFront`, `TrackRear`; a midsize sedan's by default), in the IVSG order FL, RL, RR, FR. For each tire, and under the vehicle's center, it gives the contact point, the height (the road's elevation and superelevation, plus, with `LaneHeights` (on by default), the lane's own height: curbs, sidewalks, the race course's banked curbs), the surface's unit normal, the grade along the heading, and the cross slope (positive with the left side higher), measured over `ProbeDistance` (0.25 m) either way, and each point's road coordinates. `contacts.Pose` is the pose of a rigid vehicle resting on its four contact points (the least-squares plane through them), in CarMesh3D's convention.
+The pose is the rear axle's center on the ground (as in CarMesh3D); the tires sit at the wheelbase and half the track to each side (from `VehicleSpec`, or `Wheelbase`, `TrackFront`, `TrackRear`; a midsize sedan's by default), in the IVSG order FL, RL, RR, FR. For each tire, and under the vehicle's center, it gives the contact point, the height (the road's elevation and superelevation, plus, with `FlagLaneHeights` (on by default), the lane's own height: curbs, sidewalks, the race course's banked curbs), the surface's unit normal, the grade along the heading, and the cross slope (positive with the left side higher), measured over `ProbeDistance` (0.25 m) either way, and each point's road coordinates. `contacts.Pose` is the pose of a rigid vehicle resting on its four contact points (the least-squares plane through them), in CarMesh3D's convention.
 
 ![Tire contacts on the curvy road with hills](Images/tireContacts_curvyHills.png)
 
@@ -502,7 +502,7 @@ Every scene has a night version, with `TimeOfDay='night'` in `fcn_AnimateCar3D_p
 - A dark sky and dim, bluish night lighting (CarMesh3D's `fcn_CarMesh3D_plotScene` with `TimeOfDay='night'`).
 - The road, buildings, trees, and ground in darker colors; the lane marks drawn unshaded, so they stay faintly visible (as reflective paint does).
 - Lit windows (about a third, warm, unshaded) on the opaque buildings of the urban and neighborhood scenes, chosen at random but the same every time for a road.
-- The vehicles' lights glowing, with pools of light on the road from their headlights, taillights, and brake lights (CarMesh3D's `LightEffects`, on the nearest vehicles).
+- The vehicles' lights glowing, with pools of light on the road from their headlights, taillights, and brake lights (CarMesh3D's `FlagLightEffects`, on the nearest vehicles).
 
 Street lights are not drawn yet.
 
@@ -535,7 +535,7 @@ Where a road leads on to another junction (the urban grid), the paths go on thro
 | **Interstate** | divided, 4 lanes each way (`LanesEachWay`); broken white lane lines; solid yellow inside and solid white outside edge lines; 1.2 m inside and 3 m outside shoulders; a concrete (Jersey) barrier on the median | done: `'interstate'` |
 | **Urban street** | two lanes, double yellow line; curbs 0.15 m high; 2.5 m sidewalks; a crosswalk; block trees; buildings made at random (repeatably, from `Seed`), occasional pedestrians standing on the sidewalks, set back `BuildingSetback` (6 m) behind the sidewalk, on both sides (`BuildingSides`). The far side is tall (6 to 30 m). The near side (the side of traffic in the right lanes, where a following camera is) is low, mostly one story (3.5 to 4.5 m) with about 1 in 7 two-story (6.5 to 7.5 m), and `fcn_AnimateCar3D_plotRoad` draws its buildings and street trees see-through (`NearSideAlpha`, 0.3), so the camera sees through and over them. Pedestrians are scenario objects, not road objects | street done: `'urbanStreet'`; cross streets wait for intersections |
 | **Neighborhood** | two lanes, no center line, 1200 m (three blocks); curbs, a grass strip with street trees, sidewalks, front lawns; small houses on lots about 20 m wide, with an occasional park (a lawn with block trees); occasional pedestrians standing on the sidewalks; a crosswalk at the end of each block (`BlockLength`, 400 m); houses on the far side by default (`BuildingSides`; near-side houses are low and see-through, as on the urban street), `BuildingSetback` (6 m) behind the sidewalk | done: `'neighborhood'` |
-| **Intersection** | a road network (OpenDRIVE `<junction>`): four arms meeting at a junction; on each arm 2 lanes out and, in two versions, (a) 2 lanes in (a left-turn lane, and a through and right-turn lane), or (b) `RightTurnLane=true`, 3 lanes in (left, through, right); double yellow center lines; curbs and sidewalks joined at the corners; crosswalks, stop lines, and lane arrows; pedestrians on the sidewalks | done: `'intersection'` |
+| **Intersection** | a road network (OpenDRIVE `<junction>`): four arms meeting at a junction; on each arm 2 lanes out and, in two versions, (a) 2 lanes in (a left-turn lane, and a through and right-turn lane), or (b) `FlagRightTurnLane=true`, 3 lanes in (left, through, right); double yellow center lines; curbs and sidewalks joined at the corners; crosswalks, stop lines, and lane arrows; pedestrians on the sidewalks | done: `'intersection'` |
 | **Urban grid** | the urban street with cross streets: a main street crossed by `CrossStreets` cross streets (default 3), `BlockLength` apart (default 100 m), a junction at each (as the intersection's, 2 lanes each way; the lane line solid over the last 30 m before each); the main street's roads run from junction to junction (OpenDRIVE predecessor and successor); city blocks of trees and buildings, tall north of the main street, low and see-through south of it, turning the corners | done: `'urbanGrid'` |
 
 ## Folders
@@ -596,7 +596,7 @@ Out of scope: a 2D (top-down) mode. It needs different inputs (XY outlines, not 
 - **Template leftovers removed.** The repository started from the BreakDataIntoLaps template. Removed: the 10 `fcn_Laps_*` functions and their 10 test scripts, `script_demo_Laps.m`, `Documents/LapsLibrary.pptx`, the 11 Laps images, two old BreakDataIntoLaps release zips, and the PlotRoad latitude/longitude settings in the demo script. The README and `Data/README_DATA.md` were rewritten, and the license year set to 2026. The installer (`Installer`) and the dependency setup were kept unchanged.
 - **One copy of CarMesh3D on the path.** `script_demo_AnimateCar3D.m` removes every CarMesh3D folder from the MATLAB path on every run, then adds back only the chosen copy, checks that MATLAB finds exactly one copy of the CarMesh3D functions, prints which one it uses, and stores its folder in `MATLABFLAG_ANIMATECAR3D_CARMESH3D_ROOT` (see [Which copy of CarMesh3D is used](#which-copy-of-carmesh3d-is-used)). Tested three ways: the installed release (a session with 14 CarMesh3D folders on the path ended with one), the working copy, and switching back.
 - **Naming convention.** Functions are `fcn_AnimateCar3D_<name>.m`; scripts that test a function are `script_test_fcn_AnimateCar3D_<name>.m`; scripts that demonstrate the code more generally are `script_AnimateCar3D_<name>.m`; the main demo keeps the `script_demo_` name. (CarMesh3D was renamed to the same convention in its release `CarMesh3D_2026_11_19b`.)
-- **The contract check, `fcn_AnimateCar3D_checkCarMesh3D`** (see [Checking CarMesh3D](#checking-carmesh3d-the-contract)). It checks six categories: functions (16 CarMesh3D functions, each exactly once on the path, inside the copy being checked), inputs (each function's required inputs and Name=Value options, read from its source), motion columns (the 30 standard columns written in order, and the fields read back), mesh fields (the sample car and a finished mesh from CarMesh3D's `Data`), plotting (handles, moving with `PlotHandles`, and the pose convention), and vehicle folders (names, file names, and the reference list). A failure stops with one error that lists every failed check; `ThrowError=false` only reports.
+- **The contract check, `fcn_AnimateCar3D_checkCarMesh3D`** (see [Checking CarMesh3D](#checking-carmesh3d-the-contract)). It checks six categories: functions (16 CarMesh3D functions, each exactly once on the path, inside the copy being checked), inputs (each function's required inputs and Name=Value options, read from its source), motion columns (the 30 standard columns written in order, and the fields read back), mesh fields (the sample car and a finished mesh from CarMesh3D's `Data`), plotting (handles, moving with `PlotHandles`, and the pose convention), and vehicle folders (names, file names, and the reference list). A failure stops with one error that lists every failed check; `FlagThrowError=false` only reports.
 
 **How it was checked**
 - 44 of 44 checks pass against the installed release `CarMesh3D_2026_11_19b` and against the working copy (development mode).
@@ -785,7 +785,7 @@ The four levels first tested, each at its starting distance in the 800 x 450 vie
 
 ### Tint by part
 
-Until step 5, the player's `Color=` tinted every fully opaque face on the vehicle's body (all but lamps), which left windows alone only because the meshes' glass so far was see-through (alpha 0.6). An opaque window (for example in a downloaded model with opaque glass) was tinted like paint. The player now tints by part: every part except glass, wheels, and lamps. `fcn_CarMesh3D_plotVehicle` puts the body, trim, and any opaque glass in one patch, so each patch's faces are matched to the mesh's faces (by their centers, which stay in the vehicle's own frame) when its graphics are made, and only the body and trim faces are tinted. Merged vehicles are tinted the same way, from each level's `FacePartIndex`. This was found while testing window decals for the reduced levels (tried and not used; see CarMesh3D's README).
+Until step 5, the player's `Color=` tinted every fully opaque face on the vehicle's body (all but lamps), which left windows alone only because the meshes' glass so far was see-through (alpha 0.6). An opaque window (for example in a downloaded model with opaque glass) was tinted like paint. The player now tints by part: every part except glass, wheels, and lamps. `fcn_CarMesh3D_plotVehicle` puts the body, trim, and any opaque glass in one patch, so each patch's faces are matched to the mesh's faces (by their centers, which stay in the vehicle's own frame) when its graphics are made, and only the body and trim faces are tinted. Merged vehicles are tinted the same way, from each level's `LabelFacePart`. This was found while testing window decals for the reduced levels (tried and not used; see CarMesh3D's README).
 
 ![Why the player tints by part: with opaque windows, the old tint turned them red; tinting by part does not](Images/tintByPart.png)
 

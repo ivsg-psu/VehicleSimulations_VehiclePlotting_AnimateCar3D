@@ -25,7 +25,7 @@ function contacts = fcn_AnimateCar3D_getTireContacts(road, poses, options)
 %
 %       contacts = fcn_AnimateCar3D_getTireContacts(road, poses,...
 %           (VehicleSpec=spec), (Wheelbase=meters), (TrackFront=meters),...
-%           (TrackRear=meters), (LaneHeights=flag), (ProbeDistance=meters),...
+%           (TrackRear=meters), (FlagLaneHeights=flag), (ProbeDistance=meters),...
 %           (Spacing=meters), (FigNum=figNum))
 %
 % INPUTS:
@@ -47,7 +47,7 @@ function contacts = fcn_AnimateCar3D_getTireContacts(road, poses, options)
 %      VehicleSpec's. Default []. TrackRear, if not given anywhere, is
 %      TrackFront.
 %
-%      LaneHeights: add the heights of the lanes (curbs, sidewalks, banked
+%      FlagLaneHeights: add the heights of the lanes (curbs, sidewalks, banked
 %      curbs). Default true. (A junction's raised surfaces are not
 %      included.)
 %
@@ -133,7 +133,7 @@ arguments
     options.Wheelbase = []          % meters; [] for the VehicleSpec's
     options.TrackFront = []         % meters; [] for the VehicleSpec's
     options.TrackRear = []          % meters; [] for the VehicleSpec's (or TrackFront)
-    options.LaneHeights = true      % add lane heights (curbs, sidewalks)
+    options.FlagLaneHeights = true      % add lane heights (curbs, sidewalks)
     options.ProbeDistance = 0.25    % meters, for grades and cross slopes
     options.Spacing = 0.5           % meters, reference-line search spacing
     options.FigNum = []             % figure for the plot; -1 for fast mode
@@ -203,7 +203,7 @@ if 0==flag_max_speed
                 error('%s must be a positive number of meters', fieldName{1});
             end
         end
-        if ~(islogical(options.LaneHeights) || isnumeric(options.LaneHeights)) || ~isscalar(options.LaneHeights)
+        if ~(islogical(options.FlagLaneHeights) || isnumeric(options.FlagLaneHeights)) || ~isscalar(options.FlagLaneHeights)
             error('LaneHeights must be true or false');
         end
     end
@@ -257,7 +257,7 @@ for ith_probe = 1:5
     allY(:,:,ith_probe) = spotY + forward(:,2)*probeAlong(ith_probe) + left(:,2)*probeAcross(ith_probe);
 end
 [allZ, allS, allT, allRoad] = fcn_AnimateCar3D_getRoadHeight(road, [allX(:) allY(:)], Spacing=options.Spacing, FigNum=-1);
-if options.LaneHeights
+if options.FlagLaneHeights
     allZ = allZ + fcn_INTERNAL_laneHeights(road, allS, allT, allRoad);
 end
 allZ = reshape(allZ, Nposes, Nspots, 5);

@@ -106,7 +106,7 @@ hilly = fcn_AnimateCar3D_fillRoad(Preset='twoLane', Elevation='hilly', Seed=2, F
 sAlong = (20:10:250)';
 centerPoints = fcn_AnimateCar3D_getRoadPoints(hilly, sAlong, LaneID=-1);
 hillPoses = [centerPoints(:,1:2), centerPoints(:,3)];
-hill = fcn_AnimateCar3D_getTireContacts(hilly, hillPoses, LaneHeights=false);
+hill = fcn_AnimateCar3D_getTireContacts(hilly, hillPoses, FlagLaneHeights=false);
 roadZ = fcn_AnimateCar3D_getRoadHeight(hilly, reshape(hill.TireXY, [], 2));
 assert(max(abs(roadZ - hill.TireZ(:))) < 1e-9);
 % (the grade: the elevation's slope, as the road heads along +x)
@@ -115,7 +115,7 @@ assert(max(abs(roadZ - hill.TireZ(:))) < 1e-9);
 assert(max(abs(hill.CenterGrade - (aheadZ - behindZ)/0.02)) < 2e-3);
 assert(max(abs(hill.Pose(:,5) + atan((mean(hill.TireZ(:,[1 4]),2) - mean(hill.TireZ(:,[2 3]),2))/2.8))) < 1e-9);   % (uphill: nose up, negative)
 % (driving the other way, the grade turns over)
-reversed = fcn_AnimateCar3D_getTireContacts(hilly, [hill.CenterXY + [1.4 0], pi*ones(numel(sAlong),1)], LaneHeights=false);
+reversed = fcn_AnimateCar3D_getTireContacts(hilly, [hill.CenterXY + [1.4 0], pi*ones(numel(sAlong),1)], FlagLaneHeights=false);
 assert(max(abs(reversed.CenterGrade + hill.CenterGrade)) < 2e-3);
 
 %% TEST case: Banking: cross slope from the superelevation; roll from the cross slope
@@ -127,7 +127,7 @@ figure(figNum); close(figNum);
 [banked, bankedOptions] = fcn_AnimateCar3D_fillRoad(Preset='curvy', CrossSlope='banked', FigNum=-1);
 path = bankedOptions{1};
 rows = 1:10:numel(path.S);
-bank = fcn_AnimateCar3D_getTireContacts(banked, [path.XY(rows,:) path.Heading(rows)], LaneHeights=false);
+bank = fcn_AnimateCar3D_getTireContacts(banked, [path.XY(rows,:) path.Heading(rows)], FlagLaneHeights=false);
 [~, sHere] = fcn_AnimateCar3D_getRoadHeight(banked, bank.CenterXY);
 records = banked.LateralProfile.Superelevation;
 recordIndex = discretize(sHere, [[records.S], Inf]);

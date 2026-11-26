@@ -53,7 +53,7 @@ fprintf(fileID, 'Region = circle\n');
 fprintf(fileID, 'Radius = 45\n\n');
 fprintf(fileID, 'RolesShown = ego, confederate, traffic\n');
 fprintf(fileID, 'BoxSize = [120, 40]\n');
-fprintf(fileID, 'HideParentAtSplit = false\n');
+fprintf(fileID, 'FlagHideParentAtSplit = false\n');
 fprintf(fileID, 'FixedTiers = ego near; confederate middle\n');
 fprintf(fileID, 'FarCount = Inf\n');
 fclose(fileID);
@@ -68,10 +68,10 @@ assert(isequal(size(newCriteria.FixedTiers), [2 2]));
 % Check variable values
 assert(strcmp(newCriteria.Region,'circle') && newCriteria.Radius==45);
 assert(isequal(newCriteria.RolesShown, {'ego','confederate','traffic'}));
-assert(isequal(newCriteria.BoxSize, [120 40]) && newCriteria.HideParentAtSplit==false);
+assert(isequal(newCriteria.BoxSize, [120 40]) && newCriteria.FlagHideParentAtSplit==false);
 assert(isequal(newCriteria.FixedTiers, {'ego','near';'confederate','middle'}));
 assert(newCriteria.TopScreenSize==120);          % kept from before
-assert(isequal(sort(changedNames), sort({'Region','Radius','RolesShown','BoxSize','HideParentAtSplit','FixedTiers'})));
+assert(isequal(sort(changedNames), sort({'Region','Radius','RolesShown','BoxSize','FlagHideParentAtSplit','FixedTiers'})));
 delete(criteriaFile);
 
 % Make sure plot opened up

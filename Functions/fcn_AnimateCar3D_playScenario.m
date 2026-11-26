@@ -15,7 +15,7 @@ function playResult = fcn_AnimateCar3D_playScenario(scenario, options)
 %
 %       playResult = fcn_AnimateCar3D_playScenario(scenario,...
 %           (TimeStep=seconds), (CameraSettings=settings),...
-%           (CameraFollow=instance), (ShowOptions=flag), (Caption=flag),...
+%           (CameraFollow=instance), (FlagShowOptions=flag), (Caption=flag),...
 %           (GifFile=fileName), (GifDelay=seconds), (Terrain=terrain),...
 %           (CameraPitch=flag), (CameraSwing=degrees), (SwingRange=degrees),...
 %           (SwingSeed=seed), (TimeOfDay=timeOfDay), (FigNum=figNum))
@@ -37,7 +37,7 @@ function playResult = fcn_AnimateCar3D_playScenario(scenario, options)
 %
 %      CameraFollow: the instance the camera follows. Default 'ego'.
 %
-%      ShowOptions: draw the centerline options on the road (solid
+%      FlagShowOptions: draw the centerline options on the road (solid
 %      colored lines, never white or yellow). Default true.
 %
 %      Caption: a caption with the scenario's name, description, time,
@@ -167,7 +167,7 @@ arguments
     options.TimeStep = 0.1              % seconds between frames
     options.CameraSettings = 'default'  % fcn_CarMesh3D_fillCameraSettings; [] keeps the camera
     options.CameraFollow = 'ego'        % instance the camera follows
-    options.ShowOptions = true          % draw the centerline options
+    options.FlagShowOptions = true          % draw the centerline options
     options.Caption = true              % name, description, and time
     options.GifFile = ''                % GIF to save
     options.GifDelay = []               % seconds per GIF frame; [] for TimeStep
@@ -353,8 +353,8 @@ if ~isempty(terrain)
     extent = [terrain.X([1 end]) terrain.Y([1 end])];
     zLimits = [min(terrain.Z(:)) - 1, max(terrain.Z(:)) + 40];
 end
-roadHandles = fcn_AnimateCar3D_plotRoad(scenario.Road, ShowBanks=isempty(terrain), TimeOfDay=timeOfDay, AxesHandle=axesHandle, FigNum=-1);
-if options.ShowOptions && isfield(scenario, 'CenterlineOptions')
+roadHandles = fcn_AnimateCar3D_plotRoad(scenario.Road, FlagShowBanks=isempty(terrain), TimeOfDay=timeOfDay, AxesHandle=axesHandle, FigNum=-1);
+if options.FlagShowOptions && isfield(scenario, 'CenterlineOptions')
     pathColors = [0.10 0.35 0.85; 0.85 0.33 0.10; 0.49 0.18 0.56; 0.47 0.67 0.19; 0.30 0.75 0.93; 0.64 0.08 0.18];
     for ith_option = 1:numel(scenario.CenterlineOptions)
         thisOption = scenario.CenterlineOptions{ith_option};
@@ -407,7 +407,7 @@ for ith_frame = 1:numel(frameTimes)
                 cameraPose(end) = cameraPose(end) + swingTurn;
             end
             fcn_CarMesh3D_updateCamera(cameraSettings, cameraPose, Time=thisTime, AxesHandle=axesHandle, ...
-                FollowHeight=false, FigNum=-1);
+                FlagFollowHeight=false, FigNum=-1);
             % (CarMesh3D's camera kept to z = 0 by FollowHeight=false: raised
             % here with the followed object, once; CarMesh3D raises it by
             % default since 2026_11_20, which raised it twice)
@@ -447,7 +447,7 @@ for ith_frame = 1:numel(frameTimes)
     end
     [displayList, selectorState] = fcn_AnimateCar3D_selectObjects(catalog, thisTime, criteria, SelectorState=selectorState, ...
         Camera=axesHandle, MeshSet=meshSet);
-    playerState = fcn_AnimateCar3D_playScene(displayList, meshSet, PlayerState=playerState, LightEffects=flagNight, FigNum=figureHandle.Number);
+    playerState = fcn_AnimateCar3D_playScene(displayList, meshSet, PlayerState=playerState, FlagLightEffects=flagNight, FigNum=figureHandle.Number);
     if options.Caption
         followSpeed = NaN;
         if ~isempty(followIndex)

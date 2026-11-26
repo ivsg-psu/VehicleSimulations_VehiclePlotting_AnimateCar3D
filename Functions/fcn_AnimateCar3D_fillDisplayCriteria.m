@@ -58,10 +58,10 @@ function criteria = fcn_AnimateCar3D_fillDisplayCriteria(options)
 %           (MinScreenSize=px), (NominalScale=px),...
 %           (NearCount=n), (MiddleCount=n), (FarCount=n),...
 %           (Hysteresis=fraction), (RolesShown=roles), (AlwaysShown=roles),...
-%           (AlwaysShowBranches=flag), (FixedTiers=pairs),...
-%           (HideParentAtSplit=flag), (BranchAlpha=alpha),...
-%           (ConfederateColor=rgb), (BranchPaths=flag), (PathRoles=roles),...
-%           (PathTrail=flag), (PathPreview=kind), (TrailSeconds=s),...
+%           (FlagAlwaysShowBranches=flag), (FixedTiers=pairs),...
+%           (FlagHideParentAtSplit=flag), (BranchAlpha=alpha),...
+%           (ConfederateColor=rgb), (FlagBranchPaths=flag), (PathRoles=roles),...
+%           (FlagPathTrail=flag), (PathPreview=kind), (TrailSeconds=s),...
 %           (PreviewSeconds=s), (PathLineType=type), (PathLineWidth=pt),...
 %           (PathRibbonWidth=m), (PathColorPolicy=policy), (PathColor=rgb),...
 %           (PathPalette=colors), (PathColormap=colors),...
@@ -103,11 +103,11 @@ function criteria = fcn_AnimateCar3D_fillDisplayCriteria(options)
 %      confederate, pedestrian, movingItem, static]
 %      AlwaysShown: roles drawn wherever they are, even outside the
 %      region [{'ego','confederate'}]
-%      AlwaysShowBranches: draw every branch wherever it is [true]
+%      FlagAlwaysShowBranches: draw every branch wherever it is [true]
 %      FixedTiers: N x 2 cell array of {role, tier}: roles always drawn at
 %      that tier [{'ego','near'}]
 %
-%      HideParentAtSplit: stop drawing a parent once its first branch
+%      FlagHideParentAtSplit: stop drawing a parent once its first branch
 %      splits off [true]
 %      BranchAlpha: the opacity of branches with no alpha of their own
 %      [0.35]
@@ -119,11 +119,11 @@ function criteria = fcn_AnimateCar3D_fillDisplayCriteria(options)
 %      (live objects have no known future, so no preview). At a split,
 %      each branch's line starts at the split point and its parent's line
 %      runs up to it (always).
-%      BranchPaths: when any member of a family (a parent and its
+%      FlagBranchPaths: when any member of a family (a parent and its
 %      branches) is drawn, draw every member's path [true]
 %      PathRoles: other roles whose paths are drawn while they are drawn,
 %      for example {'ego','pedestrian'} [{}]
-%      PathTrail: draw trails [true]
+%      FlagPathTrail: draw trails [true]
 %      PathPreview: draw previews: 'none', 'thin' (half the width), or
 %      'same' (as the trail) ['none']
 %      TrailSeconds, PreviewSeconds: how far back a trail and how far
@@ -193,7 +193,7 @@ function criteria = fcn_AnimateCar3D_fillDisplayCriteria(options)
 %
 % 2026_11_20 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_AnimateCar3D_fillDisplayCriteria
-%   % * Path lines: BranchPaths, PathRoles, PathTrail, PathPreview,
+%   % * Path lines: FlagBranchPaths, PathRoles, FlagPathTrail, PathPreview,
 %   %   % TrailSeconds, PreviewSeconds, PathLineType, PathLineWidth,
 %   %   % PathRibbonWidth, PathColorPolicy, PathColor, PathPalette,
 %   %   % PathColormap, PathColorLimits, MarkerStyles, MarkerOn
@@ -234,14 +234,14 @@ arguments
     options.Hysteresis = 0.10           % fraction
     options.RolesShown = {'ego','traffic','confederate','pedestrian','movingItem','static'}
     options.AlwaysShown = {'ego','confederate'}
-    options.AlwaysShowBranches = true
+    options.FlagAlwaysShowBranches = true
     options.FixedTiers = {'ego','near'}
-    options.HideParentAtSplit = true
+    options.FlagHideParentAtSplit = true
     options.BranchAlpha = 0.35
     options.ConfederateColor = [0.85 0.15 0.10]
-    options.BranchPaths = true          % path lines for drawn families of branches
+    options.FlagBranchPaths = true          % path lines for drawn families of branches
     options.PathRoles = {}              % other roles with path lines
-    options.PathTrail = true            % draw trails
+    options.FlagPathTrail = true            % draw trails
     options.PathPreview = 'none'        % 'none', 'thin', or 'same'
     options.TrailSeconds = Inf          % seconds of trail
     options.PreviewSeconds = Inf        % seconds of preview
@@ -369,7 +369,7 @@ if 0==flag_max_speed
         end
 
         % Check the path inputs
-        for flagName = {'BranchPaths','PathTrail'}
+        for flagName = {'FlagBranchPaths','FlagPathTrail'}
             thisValue = options.(flagName{1});
             if ~(islogical(thisValue) || isnumeric(thisValue)) || ~isscalar(thisValue)
                 error('%s must be true or false', flagName{1});
@@ -440,8 +440,8 @@ end
 criteria = options;
 criteria = rmfield(criteria, 'FigNum');
 criteria.PathRoles = cellstr(criteria.PathRoles);
-criteria.BranchPaths = logical(criteria.BranchPaths);
-criteria.PathTrail = logical(criteria.PathTrail);
+criteria.FlagBranchPaths = logical(criteria.FlagBranchPaths);
+criteria.FlagPathTrail = logical(criteria.FlagPathTrail);
 for choiceName = {'PathPreview','PathLineType','PathColorPolicy','MarkerOn'}
     criteria.(choiceName{1}) = char(criteria.(choiceName{1}));
 end

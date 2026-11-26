@@ -133,8 +133,8 @@ function [road, centerlineOptions] = fcn_AnimateCar3D_fillRoad(options)
 %           (LaneWidth=meters), (LanesEachWay=n), (CenterMark=type),...
 %           (Start=[x y heading]), (Seed=seed), (BuildingSetback=meters),...
 %           (BuildingSides=sides), (BlockLength=meters), (CrossStreets=n),...
-%           (RightTurnLane=flag), (Elevation=elevation),...
-%           (MaxGrade=grade), (MaxGradeChange=gradePer100m), (ConfirmSteep=flag),...
+%           (FlagRightTurnLane=flag), (Elevation=elevation),...
+%           (MaxGrade=grade), (MaxGradeChange=gradePer100m), (FlagConfirmSteep=flag),...
 %           (CurveGradeRadius=meters), (MaxHeightRange=meters), (CrossSlope=crossSlope),...
 %           (MaxCrossSlope=slope), (FigNum=figNum))
 %
@@ -202,7 +202,7 @@ function [road, centerlineOptions] = fcn_AnimateCar3D_fillRoad(options)
 %
 %      CrossStreets: the number of cross streets ('urbanGrid'). Default 3.
 %
-%      RightTurnLane: true for a separate right-turn lane on each arm
+%      FlagRightTurnLane: true for a separate right-turn lane on each arm
 %      ('intersection'). Default false.
 %
 %      Elevation: 'flat', 'hilly', or 'mountain' (see HEIGHTS). Default:
@@ -216,7 +216,7 @@ function [road, centerlineOptions] = fcn_AnimateCar3D_fillRoad(options)
 %      Above 0.5 (15% per 100 ft, about the steepest in US federal
 %      guidance), a warning is given; with ConfirmSteep true, a dialog
 %      also asks whether to go on.
-%      ConfirmSteep: true to ask, in a dialog, before using a
+%      FlagConfirmSteep: true to ask, in a dialog, before using a
 %      MaxGradeChange above 0.5. Default false.
 %      CurveGradeRadius: meters; curves tighter than this get a lower
 %      grade limit (see HEIGHTS): a hairpin of 20 m radius on a 12% road
@@ -314,11 +314,11 @@ arguments
     options.BuildingSides = ''      % 'both', 'left', 'right', 'none'; '' for the preset's
     options.BlockLength = []        % meters between crosswalks ('neighborhood', 400) or cross streets ('urbanGrid', 100)
     options.CrossStreets = 3        % cross streets ('urbanGrid')
-    options.RightTurnLane = false   % separate right-turn lanes ('intersection')
+    options.FlagRightTurnLane = false   % separate right-turn lanes ('intersection')
     options.Elevation = ''          % 'flat', 'hilly', or 'mountain'; '' for the preset's
     options.MaxGrade = []           % rise over run ('hilly'); [] for the preset's (0.12 'mountain', else 0.06)
     options.MaxGradeChange = 0.35   % grade change per 100 m, as a fraction ('hilly'): about 20 degrees
-    options.ConfirmSteep = false    % ask before a MaxGradeChange above 0.5
+    options.FlagConfirmSteep = false    % ask before a MaxGradeChange above 0.5
     options.CurveGradeRadius = []   % meters: the grade eases on curves tighter than this; 0 for none; [] for 150 (race course: 0)
     options.MaxHeightRange = Inf    % meters, lowest to highest ('hilly'); Inf for no cap
     options.CrossSlope = ''         % 'none' or 'banked'; '' for the preset's
@@ -396,7 +396,7 @@ if 0==flag_max_speed
                 && options.LanesEachWay==round(options.LanesEachWay))
             error('LanesEachWay must be a whole number, 1 or more');
         end
-        if ~((islogical(options.RightTurnLane) || isnumeric(options.RightTurnLane)) && isscalar(options.RightTurnLane))
+        if ~((islogical(options.FlagRightTurnLane) || isnumeric(options.FlagRightTurnLane)) && isscalar(options.FlagRightTurnLane))
             error('RightTurnLane must be true or false');
         end
         if ~isempty(options.Elevation) && ~any(strcmpi(options.Elevation, {'flat','hilly','mountain'}))
@@ -421,7 +421,7 @@ if 0==flag_max_speed
         if options.MaxGradeChange > 0.5
             warning('AnimateCar3D:fillRoad:steepGradeChange', ['MaxGradeChange %.2f is above 0.5 per 100 m ' ...
                 '(15%% per 100 ft, about the steepest in US federal guidance).'], options.MaxGradeChange);
-            if options.ConfirmSteep && usejava('desktop')
+            if options.FlagConfirmSteep && usejava('desktop')
                 answer = questdlg(sprintf('MaxGradeChange %.2f per 100 m is steeper than federal guidance (0.5). Go on?', ...
                     options.MaxGradeChange), 'Steep grade change', 'Go on', 'Stop', 'Stop');
                 if ~strcmp(answer, 'Go on')
@@ -1293,7 +1293,7 @@ function network = fcn_INTERNAL_intersection(options, laneWidth)
 % Four arms, each starting at the junction's edge and pointing away from
 % it (left lanes in, right lanes out), and the junction between them
 armLength = fcn_INTERNAL_pick(options.Length, 80);
-Nin = 2 + logical(options.RightTurnLane);
+Nin = 2 + logical(options.FlagRightTurnLane);
 Nout = 2;
 widthIn = Nin*laneWidth;
 widthOut = Nout*laneWidth;

@@ -411,7 +411,7 @@ if flag_do_plots
     figure(figNum);
     clf;
     fcn_AnimateCar3D_plotTerrain(terrain, FigNum=figNum);
-    fcn_AnimateCar3D_plotRoad(road, ShowBanks=false, FigNum=figNum);
+    fcn_AnimateCar3D_plotRoad(road, FlagShowBanks=false, FigNum=figNum);
     view(-35, 25);
     if ~isempty(terrain.Peak)
         plot3(terrain.Peak(1), terrain.Peak(2), terrain.Peak(3) + 1, 'k^', 'MarkerFaceColor','k');

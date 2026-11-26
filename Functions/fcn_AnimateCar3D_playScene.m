@@ -60,7 +60,7 @@ function playerState = fcn_AnimateCar3D_playScene(displayList, meshSet, options)
 %
 %       playerState = fcn_AnimateCar3D_playScene(displayList, meshSet,...
 %           (PlayerState=state), (Action=action), (IdleSteps=steps),...
-%           (TintStrength=weight), (LightEffects=flag), (FigNum=figNum))
+%           (TintStrength=weight), (FlagLightEffects=flag), (FigNum=figNum))
 %
 % INPUTS:
 %
@@ -87,7 +87,7 @@ function playerState = fcn_AnimateCar3D_playScene(displayList, meshSet, options)
 %      TintStrength: how strongly Color tints the body, from 0 to 1.
 %      Default 0.75.
 %
-%      LightEffects: true to draw glows and light pools on near objects
+%      FlagLightEffects: true to draw glows and light pools on near objects
 %      (as fcn_CarMesh3D_plotVehicle's LightEffects; for night scenes).
 %      Default false.
 %
@@ -178,7 +178,7 @@ arguments
     options.Action = 'update'    % 'update' or 'clear'
     options.IdleSteps = 120      % steps to keep hidden graphics for reuse
     options.TintStrength = 0.75  % 0 to 1: how strongly Color tints the body
-    options.LightEffects = false % glows and light pools on near objects
+    options.FlagLightEffects = false % glows and light pools on near objects
     options.FigNum = []          % figure for a new player; -1 for fast mode
 end
 
@@ -419,7 +419,7 @@ for ith_object = 1:numel(objects)
         if ~isempty(entryIndex)
             stats.NumReused = stats.NumReused + 1;
         else
-            newEntry = fcn_INTERNAL_createEntry(thisObject, thisLevel, meshEntry, playerState.Axes, playerState.ScratchAxes, options.LightEffects);
+            newEntry = fcn_INTERNAL_createEntry(thisObject, thisLevel, meshEntry, playerState.Axes, playerState.ScratchAxes, options.FlagLightEffects);
             pool = [pool; newEntry]; %#ok<AGROW>
             poolInstances{end+1} = ''; %#ok<AGROW>
             poolFree(end+1) = true; %#ok<AGROW>
@@ -438,8 +438,8 @@ for ith_object = 1:numel(objects)
             'SteerAngle',thisObject.SteerAngle, 'WheelLift',thisObject.WheelLift, ...
             'BodyRoll',thisObject.BodyRoll, 'BodyPitch',thisObject.BodyPitch, ...
             'BodyHeave',thisObject.BodyHeave, 'PlotHandles',pool(entryIndex).Handles, 'FigNum',-1};
-        if ~isempty(thisObject.LightStates)
-            plotArguments = [plotArguments, {'LightStates',thisObject.LightStates}]; %#ok<AGROW>
+        if ~isempty(thisObject.Signals)
+            plotArguments = [plotArguments, {'Signals',thisObject.Signals}]; %#ok<AGROW>
         end
         % Lamp faults: pass them only when they differ from those already
         % on these handles (a reused entry may carry another object's)
@@ -601,7 +601,7 @@ previousFigure = get(0,'CurrentFigure');
 scratchFigure = ancestor(scratchAxes,'figure');
 set(0,'CurrentFigure',scratchFigure);
 set(scratchFigure,'CurrentAxes',scratchAxes);
-handles = fcn_CarMesh3D_plotVehicle(thisMesh, Pose=thisObject.Pose, LightEffects=flagEffects, FigNum=-1);
+handles = fcn_CarMesh3D_plotVehicle(thisMesh, Pose=thisObject.Pose, FlagLightEffects=flagEffects, FigNum=-1);
 set(handles.Transform, 'Parent', axesHandle);
 handles.Axes = axesHandle;
 if ~isempty(previousFigure) && isgraphics(previousFigure)
@@ -624,10 +624,10 @@ if iscell(allPatches)
 end
 allPatches = allPatches(isgraphics(allPatches));
 lampPatches = gobjects(0);
-if isfield(handles,'LightPatches') && isstruct(handles.LightPatches)
-    lampNames = fieldnames(handles.LightPatches);
+if isfield(handles,'LabelLampPatches') && isstruct(handles.LabelLampPatches)
+    lampNames = fieldnames(handles.LabelLampPatches);
     for ith_name = 1:numel(lampNames)
-        lampPatches = [lampPatches, handles.LightPatches.(lampNames{ith_name})]; %#ok<AGROW>
+        lampPatches = [lampPatches, handles.LabelLampPatches.(lampNames{ith_name})]; %#ok<AGROW>
     end
 end
 flagTintFace = fcn_INTERNAL_tintableFaces(thisMesh);
@@ -666,8 +666,8 @@ end % Ends fcn_INTERNAL_createEntry
 %% fcn_INTERNAL_tintableFaces
 function flagTint = fcn_INTERNAL_tintableFaces(thisMesh)
 % The faces Color tints: every part but glass, wheels, and lamps
-untinted = find(ismember(lower(thisMesh.PartNames), {'glass','wheel','light'}));
-flagTint = ~ismember(thisMesh.FacePartIndex(:), untinted);
+untinted = find(ismember(lower(thisMesh.LabelPartNames), {'glass','wheel','light'}));
+flagTint = ~ismember(thisMesh.LabelFacePart(:), untinted);
 end % Ends fcn_INTERNAL_tintableFaces
 
 %% fcn_INTERNAL_faceCenters

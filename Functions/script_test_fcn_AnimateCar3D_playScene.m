@@ -148,8 +148,8 @@ figure(figNum); clf;
 % The sample car with opaque glass (as some downloaded models have): its
 % windows join the opaque body patch, and must still not be tinted
 opaqueSet = meshSet;
-glassPart = find(strcmp(opaqueSet.sample.Full.PartNames,'glass'));
-flagGlass = opaqueSet.sample.Full.FacePartIndex==glassPart;
+glassPart = find(strcmp(opaqueSet.sample.Full.LabelPartNames,'glass'));
+flagGlass = opaqueSet.sample.Full.LabelFacePart==glassPart;
 assert(any(flagGlass));
 opaqueSet.sample.Full.FaceAlpha(flagGlass) = 1;
 redCar = fcn_AnimateCar3D_fillDisplayList(Instance='red', MeshID='sample', Pose=[0 0 0], Color=[1 0 0]);
@@ -206,8 +206,8 @@ assert(size(get(playerState.BoxPatch,'Faces'),1) == 5);
 mergedColors = get(playerState.MergedPatch,'FaceVertexCData');
 level2Mesh = sampleLevels(2).Mesh;
 f5Rows = sampleLevels(1).Faces + sampleLevels(2).Faces + (1:sampleLevels(2).Faces);   % groups sorted: level 1, level 2 (f2, f5), level 4
-flagGlass2 = level2Mesh.FacePartIndex == find(strcmp(level2Mesh.PartNames,'glass'));
-flagBody2 = level2Mesh.FacePartIndex == find(strcmp(level2Mesh.PartNames,'body'));
+flagGlass2 = level2Mesh.LabelFacePart == find(strcmp(level2Mesh.LabelPartNames,'glass'));
+flagBody2 = level2Mesh.LabelFacePart == find(strcmp(level2Mesh.LabelPartNames,'body'));
 assert(isequal(mergedColors(f5Rows(flagGlass2),:), level2Mesh.FaceColors(flagGlass2,:)));
 assert(all(mergedColors(f5Rows(flagBody2),3) >= 0.75 - 1e-9));
 % Each merged car is placed at its pose (f1 at x = 40: its vertices span
@@ -292,14 +292,14 @@ titleString = sprintf('TEST case: Lamp faults are passed to near objects, and cl
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
-lightsOn = struct('Headlights','low','Tail',true);
-oneCar = fcn_AnimateCar3D_fillDisplayList(Instance='ego', MeshID='sample', Pose=[0 0 0], LightStates=lightsOn);
+lightsOn = struct('LowBeam',true,'Tail',true);
+oneCar = fcn_AnimateCar3D_fillDisplayList(Instance='ego', MeshID='sample', Pose=[0 0 0], Signals=lightsOn);
 faultState = fcn_AnimateCar3D_playScene(oneCar, meshSet, FigNum=figNum);
 egoHandles = faultState.Pool(1).Handles;
 unitNames = {egoHandles.LampSetup.Units.Name};
 assert(~isempty(unitNames));
 faultyCar = fcn_AnimateCar3D_fillDisplayList(Instance='ego', MeshID='sample', Pose=[1 0 0], ...
-    LightStates=lightsOn, LampFaults={unitNames(1)});
+    Signals=lightsOn, LampFaults={unitNames(1)});
 faultState = fcn_AnimateCar3D_playScene(faultyCar, meshSet, PlayerState=faultState);
 assert(isequal(cellstr(getappdata(egoHandles.Transform,'LampFaults')), unitNames(1)));
 

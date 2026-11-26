@@ -47,7 +47,7 @@ function [objectStates, loadedMotions] = fcn_AnimateCar3D_getObjectState(catalog
 %      (true if sceneTime is within the object's motion; otherwise the
 %      state is held at the nearest end), Pose (1 x 6), WheelSpin
 %      (1 x 4), SteerAngle (1 x 2), WheelLift (1 x 4), BodyRoll,
-%      BodyPitch, BodyHeave, LightStates (a structure, or []).
+%      BodyPitch, BodyHeave, Signals (a structure, or []).
 %
 %      loadedMotions: the map, with any newly read motions added (a
 %      handle object: the same map as the input, if one was given).
@@ -216,7 +216,7 @@ flagFull = strcmp(options.Detail,'full');
 Nobjects = numel(objectIndices);
 objectStates = repmat(struct('Instance','', 'Exists',false, 'Pose',zeros(1,6), 'WheelSpin',zeros(1,4), ...
     'SteerAngle',zeros(1,2), 'WheelLift',zeros(1,4), 'BodyRoll',0, 'BodyPitch',0, 'BodyHeave',0, ...
-    'LightStates',[]), Nobjects, 1);
+    'Signals',[]), Nobjects, 1);
 for ith_object = 1:Nobjects
     thisObject = catalog.Objects(objectIndices(ith_object));
     objectStates(ith_object).Instance = thisObject.Instance;
@@ -239,7 +239,7 @@ for ith_object = 1:Nobjects
             readMotion = fcn_CarMesh3D_loadMotionCSV(thisObject.MotionFile, FigNum=-1);
             motion = struct('Time',readMotion.Time(:), 'Pose',readMotion.Pose, 'WheelSpin',readMotion.WheelSpin, ...
                 'SteerAngle',readMotion.SteerAngle, 'WheelLift',readMotion.WheelLift, 'BodyRoll',readMotion.BodyRoll, ...
-                'BodyPitch',readMotion.BodyPitch, 'BodyHeave',readMotion.BodyHeave, 'LightStates',readMotion.LightStates);
+                'BodyPitch',readMotion.BodyPitch, 'BodyHeave',readMotion.BodyHeave, 'Signals',readMotion.Signals);
             loadedMotions(thisObject.Instance) = motion;
         end
     end
@@ -266,12 +266,12 @@ for ith_object = 1:Nobjects
     objectStates(ith_object).BodyRoll   = fcn_INTERNAL_field(motion, 'BodyRoll', localTime, [1 1]);
     objectStates(ith_object).BodyPitch  = fcn_INTERNAL_field(motion, 'BodyPitch', localTime, [1 1]);
     objectStates(ith_object).BodyHeave  = fcn_INTERNAL_field(motion, 'BodyHeave', localTime, [1 1]);
-    if isfield(motion,'LightStates') && ~isempty(motion.LightStates)
+    if isfield(motion,'Signals') && ~isempty(motion.Signals)
         row = find(motion.Time <= localTime + 1e-9, 1, 'last');
         if isempty(row)
             row = 1;
         end
-        objectStates(ith_object).LightStates = motion.LightStates(row);
+        objectStates(ith_object).Signals = motion.Signals(row);
     end
 end
 

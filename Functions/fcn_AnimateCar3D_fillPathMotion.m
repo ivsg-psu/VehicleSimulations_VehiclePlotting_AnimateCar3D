@@ -11,7 +11,7 @@ function motion = fcn_AnimateCar3D_fillPathMotion(pathXY, options)
 % The pose is that of the vehicle's reference point, which follows the
 % path exactly. The motion fits the motion template of
 % fcn_AnimateCar3D_buildCatalog (Instance, Time, Pose, WheelSpin,
-% SteerAngle, LightStates), with two more fields for the user: Speed and
+% SteerAngle, Signals), with two more fields for the user: Speed and
 % Distance.
 %
 % FORMAT:
@@ -74,7 +74,7 @@ function motion = fcn_AnimateCar3D_fillPathMotion(pathXY, options)
 %      motion: a structure with Instance, Time (K x 1), Pose (K x 3, [x
 %      y yaw]; with Road, K x 6, [x y z roll pitch yaw]), WheelSpin (K x 4, rad), SteerAngle (K x 2, [left right]
 %      front tires, rad), BodyRoll, BodyPitch, BodyHeave (K x 1: the
-%      body on its wheels, rad and m; heave 0), LightStates (K x 1; Tail 'brake' while slowing
+%      body on its wheels, rad and m; heave 0), Signals (K x 1; LowBeam and Tail on, Brake on while slowing
 %      by more than 0.3 m/s^2), Speed (K x 1), and Distance (K x 1, along
 %      the path).
 %
@@ -318,9 +318,9 @@ if numel(timeValues) > 1
 else
     acceleration = 0;
 end
-lightStates = repmat(struct('Headlights','low', 'TurnLeft',false, 'TurnRight',false, 'Running',false, ...
-    'Tail','on', 'Backup',false), numel(timeValues), 1);
-[lightStates(acceleration < -0.3 | flagStopped).Tail] = deal('brake');
+signals = repmat(struct('LowBeam',true, 'TurnLeft',false, 'TurnRight',false, 'Running',false, ...
+    'Tail',true, 'Brake',false, 'Backup',false), numel(timeValues), 1);
+[signals(acceleration < -0.3 | flagStopped).Brake] = deal(true);
 
 %%%% The body on its wheels (the sprung mass): pitch from speeding up and
 %%%% braking, roll from turning (accelerations smoothed over about 0.5 s)
@@ -353,7 +353,7 @@ end
 
 motion = struct('Instance',char(options.Instance), 'Time',timeValues + options.StartTime, 'Pose',pose, ...
     'WheelSpin',wheelSpin, 'SteerAngle',steerAngle, 'BodyRoll',bodyRoll, 'BodyPitch',bodyPitch, 'BodyHeave',zeros(numel(timeValues),1), ...
-    'LightStates',lightStates, 'Speed',motionSpeed, 'Distance',distance);
+    'Signals',signals, 'Speed',motionSpeed, 'Distance',distance);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

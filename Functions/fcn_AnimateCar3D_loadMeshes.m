@@ -285,7 +285,7 @@ for ith_mesh = 1:length(meshIDs)
         % (the finished mesh with its saved label fixes, so fixes painted
         % since the vehicle was last built show; the levels likewise)
         fullMesh = fcn_CarMesh3D_meshWithLabelEdits(thisID, FigNum=-1);
-        detailLevels = fcn_CarMesh3D_loadDetailLevels(thisID, MakeIfMissing=true, FigNum=-1);
+        detailLevels = fcn_CarMesh3D_loadDetailLevels(thisID, FlagMakeIfMissing=true, FigNum=-1);
     end
 
     % The size, from the mesh itself (so the box matches what is drawn)

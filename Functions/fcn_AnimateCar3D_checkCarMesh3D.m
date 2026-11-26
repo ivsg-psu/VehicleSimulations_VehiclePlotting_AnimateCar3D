@@ -42,7 +42,7 @@ function checkReport = fcn_AnimateCar3D_checkCarMesh3D(options)
 %
 %       checkReport = fcn_AnimateCar3D_checkCarMesh3D(...
 %           (CarMesh3DRoot=folder), (Checks=categories),...
-%           (Contract=contract), (ThrowError=flag), (FigNum=figNum))
+%           (Contract=contract), (FlagThrowError=flag), (FigNum=figNum))
 %
 %      Optional inputs are given as Name=Value pairs, in any order. Any
 %      option not given takes its default.
@@ -69,7 +69,7 @@ function checkReport = fcn_AnimateCar3D_checkCarMesh3D(options)
 %      change a copy of the contract to check that a conflict is caught.
 %      Get the default with checkReport.Contract.
 %
-%      ThrowError: true (default) to stop with an error listing every
+%      FlagThrowError: true (default) to stop with an error listing every
 %      failed check; false to only report them.
 %
 %      FigNum: a figure number to show the results as a table. Empty
@@ -110,7 +110,7 @@ function checkReport = fcn_AnimateCar3D_checkCarMesh3D(options)
 %
 % 2026_11_19 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_AnimateCar3D_checkCarMesh3D
-%   % * Added the scene player's uses: the LightPatches handle and the
+%   % * Added the scene player's uses: the LabelLampPatches handle and the
 %   %   % pose to transform convention
 %
 % 2026_11_20 by Sean Brennan, sbrennan@psu.edu
@@ -155,7 +155,7 @@ arguments
     options.CarMesh3DRoot = ''   % CarMesh3D folder to check; '' for the one in use
     options.Checks = 'all'       % 'all', or a cell array of categories
     options.Contract = []        % [] for the current contract
-    options.ThrowError = true    % stop with an error if any check fails
+    options.FlagThrowError = true    % stop with an error if any check fails
     options.FigNum = []          % figure for a results table; -1 for fast mode
 end
 
@@ -234,7 +234,7 @@ if 0==flag_max_speed
         end
 
         % Check the ThrowError input
-        if ~((islogical(options.ThrowError) || isnumeric(options.ThrowError)) && isscalar(options.ThrowError))
+        if ~((islogical(options.FlagThrowError) || isnumeric(options.FlagThrowError)) && isscalar(options.FlagThrowError))
             error('ThrowError must be true or false');
         end
     end
@@ -336,7 +336,7 @@ if ~checkReport.Passed
     failedRows = resultsTable(~resultsTable.Passed,:);
     failureText = strjoin(compose('  [%s] %s: %s', string(failedRows.Category), ...
         string(failedRows.Item), string(failedRows.Message)), newline);
-    if options.ThrowError
+    if options.FlagThrowError
         error('fcn_AnimateCar3D_checkCarMesh3D:conflict', ...
             'CarMesh3D (%s) does not meet what AnimateCar3D needs. %d check(s) failed:\n%s', ...
             carMesh3DName, checkReport.NumFailed, failureText);
@@ -399,14 +399,14 @@ function contract = fcn_INTERNAL_defaultContract
 % Functions: name, number of required (positional) inputs, and the
 % Name=Value options AnimateCar3D uses
 functionList = {
-    'fcn_CarMesh3D_plotVehicle',            1, {'Pose','PlotHandles','WheelSpin','SteerAngle','WheelLift','BodyRoll','BodyPitch','BodyHeave','LightStates','LampFaults','LightEffects','FigNum'}
+    'fcn_CarMesh3D_plotVehicle',            1, {'Pose','PlotHandles','WheelSpin','SteerAngle','WheelLift','BodyRoll','BodyPitch','BodyHeave','Signals','LampFaults','FlagLightEffects','FigNum'}
     'fcn_CarMesh3D_loadMotionCSV',          1, {'VehicleSpec','SampleTime','ColumnNames','FigNum'}
     'fcn_CarMesh3D_saveMotionCSV',          2, {'BodyRoll','BodyPitch','BodyHeave','WheelLift','Lights','FigNum'}
     'fcn_CarMesh3D_fillTrajectory',         0, {'Path','Waypoints','Speed','Duration','SampleTime','StartPose','VehicleSpec','WheelSlip','FigNum'}
     'fcn_CarMesh3D_calcAckermannSteering',  3, {'AckermannFraction','FigNum'}
     'fcn_CarMesh3D_plotScene',              0, {'GroundExtent','GridSpacing','Cubes','PathXY','TimeOfDay','FigNum'}
     'fcn_CarMesh3D_fillCameraSettings',     0, {'Mode','Position','PositionFrame','Target','TargetFrame','FieldOfView','FigNum'}
-    'fcn_CarMesh3D_updateCamera',           2, {'Time','AxesHandle','FollowHeight','FigNum'}
+    'fcn_CarMesh3D_updateCamera',           2, {'Time','AxesHandle','FlagFollowHeight','FigNum'}
     'fcn_CarMesh3D_saveGifFrame',           3, {'DelayTime','FigNum'}
     'fcn_CarMesh3D_findVehicleFiles',       1, {'DataFolder','FigNum'}
     'fcn_CarMesh3D_loadVehicleSpec',        1, {'FigNum'}
@@ -416,7 +416,7 @@ functionList = {
     'fcn_CarMesh3D_fitMeshToSpec',          2, {'FigNum'}
     'fcn_CarMesh3D_simplifyMesh',           1, {'TargetFaces','FigNum'}
     'fcn_CarMesh3D_makeDetailLevels',       1, {'FigNum'}
-    'fcn_CarMesh3D_loadDetailLevels',       1, {'DataFolder','MakeIfMissing','FigNum'}
+    'fcn_CarMesh3D_loadDetailLevels',       1, {'DataFolder','FlagMakeIfMissing','FigNum'}
     'fcn_CarMesh3D_meshWithLabelEdits',     1, {'FigNum'}
     };
 contract.Functions = cell2struct(functionList, {'Name','NumRequiredInputs','Options'}, 2);
@@ -431,18 +431,18 @@ contract.MotionColumns = {'time','X','Y','Z','roll','pitch','yaw','U','V','W', .
 
 % Fields of the motion returned by fcn_CarMesh3D_loadMotionCSV
 contract.MotionFields = {'Time','Pose','BodyRoll','BodyPitch','BodyHeave','Speed', ...
-    'SteerAngle','WheelSpin','WheelLift','LightStates'};
+    'SteerAngle','WheelSpin','WheelLift','Signals'};
 
 % Fields of a finished mesh
-contract.MeshFields = {'Vertices','Faces','FaceNormals','FacePartIndex','FaceWheelIndex', ...
-    'FaceColors','FaceAlpha','PartNames','LightTypeNames','FaceLightType','VehicleSpec','AxleX'};
+contract.MeshFields = {'Vertices','Faces','FaceNormals','LabelFacePart','FaceWheelIndex', ...
+    'FaceColors','FaceAlpha','LabelPartNames','LabelLampNames','LabelFaceLamp','VehicleSpec','AxleX'};
 
 % Fields of a vehicle specification
 contract.SpecFields = {'Name','OverallLength','OverallWidth','OverallHeight','Wheelbase', ...
     'TrackFront','TireDiameter'};
 
 % Fields of the handles from fcn_CarMesh3D_plotVehicle
-contract.PlotHandleFields = {'Axes','Transform','BodyTransform','WheelTransforms','Patches','LightPatches'};
+contract.PlotHandleFields = {'Axes','Transform','BodyTransform','WheelTransforms','Patches','LabelLampPatches'};
 
 % The pose convention: fcn_AnimateCar3D_playScene moves middle-tier
 % vehicles by setting their transform directly, with this formula, so it
@@ -789,7 +789,7 @@ try
             results(end+1,:) = {'detailLevels', sprintf('levels file in Data (%s)', levelsVehicle), false, ...
                 sprintf('the file is missing variable(s): %s', strjoin(missingVariables,', '))};
         else
-            detailLevels = fcn_CarMesh3D_loadDetailLevels(levelsVehicle, DataFolder=dataFolder, MakeIfMissing=false, FigNum=-1);
+            detailLevels = fcn_CarMesh3D_loadDetailLevels(levelsVehicle, DataFolder=dataFolder, FlagMakeIfMissing=false, FigNum=-1);
             results = [results; fcn_INTERNAL_levelsResults(contract, sprintf('levels file in Data (%s, read by loadDetailLevels)', levelsVehicle), detailLevels)];
         end
     end

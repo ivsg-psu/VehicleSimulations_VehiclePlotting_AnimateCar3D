@@ -58,7 +58,7 @@ function [update, watchState] = fcn_AnimateCar3D_watchFolder(folder, options)
 % FORMAT:
 %
 %       [update, watchState] = fcn_AnimateCar3D_watchFolder(folder,...
-%           (WatchState=watchState), (MinInterval=seconds), (Force=flag),...
+%           (WatchState=watchState), (MinInterval=seconds), (FlagForce=flag),...
 %           (DefaultMeshID=meshID), (DefaultRole=role),...
 %           (SceneListName=fileName), (CriteriaName=fileName),...
 %           (FigNum=figNum))
@@ -74,7 +74,7 @@ function [update, watchState] = fcn_AnimateCar3D_watchFolder(folder, options)
 %
 %      MinInterval: seconds (of clock time) between checks. Default 1.
 %
-%      Force: true to check now, whatever the time since the last check.
+%      FlagForce: true to check now, whatever the time since the last check.
 %      Default false. (The first call always checks.)
 %
 %      DefaultMeshID, DefaultRole: for objects not in the folder's scene
@@ -170,7 +170,7 @@ arguments
     folder
     options.WatchState = []                 % from the last call; [] for the first
     options.MinInterval = 1                 % seconds between checks
-    options.Force = false                   % check now
+    options.FlagForce = false                   % check now
     options.DefaultMeshID = 'sample'        % mesh of objects not in the scene list
     options.DefaultRole = 'traffic'         % role of objects not in the scene list
     options.SceneListName = 'sceneList.csv'
@@ -241,7 +241,7 @@ if 0==flag_max_speed
         if ~isnumeric(options.MinInterval) || ~isscalar(options.MinInterval) || options.MinInterval<0
             error('MinInterval must be a non-negative number of seconds');
         end
-        if ~(islogical(options.Force) || isnumeric(options.Force)) || ~isscalar(options.Force)
+        if ~(islogical(options.FlagForce) || isnumeric(options.FlagForce)) || ~isscalar(options.FlagForce)
             error('Force must be true or false');
         end
     end
@@ -293,7 +293,7 @@ if isempty(watchState)
 end
 
 % Time to check?
-if ~isempty(watchState.LastCheck) && ~options.Force && toc(watchState.LastCheck) < options.MinInterval
+if ~isempty(watchState.LastCheck) && ~options.FlagForce && toc(watchState.LastCheck) < options.MinInterval
     update.LatestTime = watchState.LatestTime;
     update.NumInstances = watchState.EndTimes.Count;
     update.CheckSeconds = toc(checkTimer);
@@ -734,7 +734,7 @@ function [joined, flagJoined] = fcn_INTERNAL_joinMotions(newMotions, storedMotio
 % does not give them) may differ slightly at the row where chunks meet.
 joined = newMotions;
 flagJoined = true;
-fieldNames = {'Time','Pose','WheelSpin','SteerAngle','WheelLift','BodyRoll','BodyPitch','BodyHeave','LightStates'};
+fieldNames = {'Time','Pose','WheelSpin','SteerAngle','WheelLift','BodyRoll','BodyPitch','BodyHeave','Signals'};
 for ith_motion = 1:numel(newMotions)
     thisName = newMotions(ith_motion).Instance;
     if ~isKey(storedMotions, thisName)
@@ -784,7 +784,7 @@ end % Ends fcn_INTERNAL_joinMotions
 function motion = fcn_INTERNAL_emptyMotion(instanceName)
 % One motion, with every field the catalog reads
 motion = struct('Instance',instanceName, 'Time',zeros(0,1), 'Pose',zeros(0,6), 'WheelSpin',[], ...
-    'SteerAngle',[], 'WheelLift',[], 'BodyRoll',[], 'BodyPitch',[], 'BodyHeave',[], 'LightStates',[]);
+    'SteerAngle',[], 'WheelLift',[], 'BodyRoll',[], 'BodyPitch',[], 'BodyHeave',[], 'Signals',[]);
 end % Ends fcn_INTERNAL_emptyMotion
 
 %% fcn_INTERNAL_normalizeMotion
@@ -793,7 +793,7 @@ function motion = fcn_INTERNAL_normalizeMotion(inputMotion, instanceName)
 motion = fcn_INTERNAL_emptyMotion(instanceName);
 motion.Time = double(inputMotion.Time(:));
 motion.Pose = double(inputMotion.Pose);
-for fieldName = {'WheelSpin','SteerAngle','WheelLift','BodyRoll','BodyPitch','BodyHeave','LightStates'}
+for fieldName = {'WheelSpin','SteerAngle','WheelLift','BodyRoll','BodyPitch','BodyHeave','Signals'}
     if isfield(inputMotion, fieldName{1})
         motion.(fieldName{1}) = inputMotion.(fieldName{1});
     end

@@ -131,7 +131,7 @@ assert(any(all(abs(abs(surfaceXY) - 7.2) < 1e-9, 2)));
 % White marks include the stop lines and arrows near the junction
 whiteFaces = all(abs(handles.Objects.FaceVertexCData - [0.96 0.96 0.94]) < 1e-9, 2);
 assert(sum(whiteFaces) > 4*(1 + 2*3));
-networkB = fcn_AnimateCar3D_fillRoad(Preset='intersection', RightTurnLane=true, FigNum=-1);
+networkB = fcn_AnimateCar3D_fillRoad(Preset='intersection', FlagRightTurnLane=true, FigNum=-1);
 handlesB = fcn_AnimateCar3D_plotRoad(networkB, FigNum=figNum);
 assert(handlesB.NumFaces > handles.NumFaces);
 % The raised corner sidewalks reach the curb height
@@ -189,7 +189,7 @@ edgeXY = handles.Marks.Vertices(edgeVertices,1:2);
 distances = min(hypot(edgeXY(:,1) - referencePoints(:,1)', edgeXY(:,2) - referencePoints(:,2)'), [], 2);
 assert(all(distances > 3.6 - 0.08 - 0.02 & distances < 3.6 + 0.08 + 0.02));
 urbanRoad = fcn_AnimateCar3D_fillRoad(Preset='urbanStreet', FigNum=-1);
-handles = fcn_AnimateCar3D_plotRoad(urbanRoad, ShowObjects=false, FigNum=figNum);
+handles = fcn_AnimateCar3D_plotRoad(urbanRoad, FlagShowObjects=false, FigNum=figNum);
 assert(isempty(handles.Objects));
 % See-through: near-side buildings and trees at 0.3 by default (the
 % far-side trees stay solid); all buildings at 0.5

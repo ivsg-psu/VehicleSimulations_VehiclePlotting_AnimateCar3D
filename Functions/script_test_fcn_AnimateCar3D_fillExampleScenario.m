@@ -59,7 +59,7 @@ assert(isscalar(scenario.Motions) && numel(scenario.SceneList)==1);
 motion = scenario.Motions{1};
 assert(all(abs(motion.Pose(motion.Pose(:,1) < 100,2) + 1.8) < 1e-9) && all(abs(motion.Pose(motion.Pose(:,1) > 160,2) - 1.8) < 1e-9));
 assert(max(abs(motion.Pose(:,3))) < 0.15 && abs(motion.Pose(end,3)) < 1e-9);
-signalTimes = motion.Time([motion.LightStates.TurnLeft]);
+signalTimes = motion.Time([motion.Signals.TurnLeft]);
 assert(abs(signalTimes(1) - (100/15 - 1.5)) < 0.06 && abs(signalTimes(end) - 160/15) < 0.06);
 assert(abs(scenario.Duration - 300/15) < 0.06);
 
@@ -107,7 +107,7 @@ assert(all(abs(speedConstant - 12) < 0.05));
 motion = varying.Motions{1};
 speeds = hypot(diff(motion.Pose(:,1)), diff(motion.Pose(:,2)))./diff(motion.Time);
 assert(max(speeds) > 16 && min(speeds) < 11);                            % (fast on straights, slower in curves)
-assert(any(strcmp({motion.LightStates.Tail}, 'brake')) && any(strcmp({motion.LightStates.Tail}, 'on')));
+assert(any([motion.Signals.Brake]) && any([motion.Signals.Tail] & ~[motion.Signals.Brake]));
 % (no more than about 2 m/s^2 sideways)
 yawRate = gradient(unwrap(motion.Pose(:,end)))./gradient(motion.Time);
 speedPerRow = [speeds; speeds(end)];
@@ -134,10 +134,10 @@ assert(numel(following.Motions)==2 && strcmp(following.Motions{2}.Instance, 'lea
 leadAtEgoTimes = interp1(following.Motions{2}.Time, following.Motions{2}.Pose(:,1), following.Motions{1}.Time, 'linear', NaN);
 gaps = leadAtEgoTimes - following.Motions{1}.Pose(:,1);
 assert(min(gaps(~isnan(gaps))) > 8);                                                % (never closer than 8 m)
-assert(any(strcmp({following.Motions{1}.LightStates.Tail}, 'brake')));
+assert(any([following.Motions{1}.Signals.Brake]));
 passing = fcn_AnimateCar3D_fillExampleScenario('passing');
 egoY = passing.Motions{1}.Pose(:,2);
-assert(max(egoY) > 1 && abs(egoY(end) - egoY(1)) < 0.05 && any([passing.Motions{1}.LightStates.TurnLeft]) && any([passing.Motions{1}.LightStates.TurnRight]));
+assert(max(egoY) > 1 && abs(egoY(end) - egoY(1)) < 0.05 && any([passing.Motions{1}.Signals.TurnLeft]) && any([passing.Motions{1}.Signals.TurnRight]));
 crossing = fcn_AnimateCar3D_fillExampleScenario('pedestrianCrossing');
 egoMotion = crossing.Motions{1}; walker = crossing.Motions{2};
 stepSpeed = hypot(diff(egoMotion.Pose(:,1)), diff(egoMotion.Pose(:,2)))./diff(egoMotion.Time);
@@ -145,7 +145,7 @@ assert(sum(stepSpeed < 1e-6)*0.05 > 1 && strcmp(crossing.SceneList(2).Role, 'ped
 gridScenario = fcn_AnimateCar3D_fillExampleScenario('urbanGrid');
 egoEnd = gridScenario.Motions{1}.Pose(end,:);
 assert(isfield(gridScenario.Road,'Junctions') && egoEnd(2) > 50 && abs(egoEnd(1) - 169.2) < 1);   % (north, up the second cross street)
-assert(any([gridScenario.Motions{1}.LightStates.TurnLeft]) && gridScenario.Motions{2}.Pose(end,1) < gridScenario.Motions{2}.Pose(1,1) - 150);
+assert(any([gridScenario.Motions{1}.Signals.TurnLeft]) && gridScenario.Motions{2}.Pose(end,1) < gridScenario.Motions{2}.Pose(1,1) - 150);
 raceHills = fcn_AnimateCar3D_fillExampleScenario('raceCourseHills');
 assert(size(raceHills.Motions{1}.Pose,2)==6 && max(raceHills.Motions{1}.Pose(:,3)) - min(raceHills.Motions{1}.Pose(:,3)) > 2);
 assert(strcmp(race.RoadPreset,'raceCourse') && max(raceSpeeds) > 15 && min(raceSpeeds) < 8 && norm(raceMotion.Pose(end,1:2) - raceMotion.Pose(1,1:2)) < 1);

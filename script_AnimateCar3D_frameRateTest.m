@@ -34,7 +34,7 @@
 % graphics, and the player's time on those steps and on the others.
 %
 % Then a demonstration: 1000 vehicles with detail levels, saved as
-% Images/denseTraffic_1000vehicles.gif (flag_saveGif).
+% Images/denseTraffic_1000vehicles.gif (flagSaveGif).
 %
 % Run script_demo_AnimateCar3D first, so that the paths are set.
 %
@@ -89,7 +89,7 @@ warmupSteps = 10;       % steps not timed (graphics being created)
 timedSteps = 40;        % steps timed
 sampleTime = 0.05;      % s per step
 figureSize = [960 540]; % pixels
-flag_saveGif = 1;       % 1 to save the 1000-vehicle demonstration GIF
+flagSaveGif = 1;       % 1 to save the 1000-vehicle demonstration GIF
 egoY = -1.8;            % the ego's lane: the first to the right
 
 % Vehicles: the ego and the traffic use the reference vehicles
@@ -216,7 +216,7 @@ imwrite(snapshot.cdata, fullfile(pwd,'Images','frameRate.png'));
 % The same traffic and camera as the densest 'levels' run, drawn for 5 s
 % and saved as a GIF (one fixed color map, so small colored details keep
 % their colors). The caption shows the tiers and the time per step.
-if flag_saveGif
+if flagSaveGif
     Nvehicles = 1000;
     gifFile = fullfile(pwd,'Images','denseTraffic_1000vehicles.gif');
     close all;

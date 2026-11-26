@@ -62,7 +62,7 @@ writerState = [];
 liveState = [];
 for writerTime = 0:0.1:5
     writerState = fcn_AnimateCar3D_writeLiveTestFiles(liveFolder, liveList, liveMotions, writerTime, LiveState=writerState);
-    liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, LiveState=liveState, Steps=1, ForceCheck=true, ...
+    liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, LiveState=liveState, Steps=1, FlagForceCheck=true, ...
         ShowTime=writerTime-1, FigNum=figNum);
 end
 
@@ -135,7 +135,7 @@ pause(0.3);
 liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, LiveState=liveState, Steps=1);
 assert(abs(liveState.ShowTime - 1) < 1e-9);                       % no newer data: it waits there
 fcn_AnimateCar3D_writeLiveTestFiles(liveFolder, liveList, liveMotions, 4, LiveState=writerState);
-liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, LiveState=liveState, Steps=1, ForceCheck=true);
+liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, LiveState=liveState, Steps=1, FlagForceCheck=true);
 assert(liveState.ShowTime > 1 && liveState.ShowTime < 1.5);       % moves on with the clock, not a jump to 3 s
 rmdir(liveFolder, 's');
 
@@ -181,7 +181,7 @@ fcn_AnimateCar3D_writeLiveTestFiles(liveFolder, liveList, liveMotions, 3);
 liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, Steps=1, FigNum=figNum);
 assert(liveState.Criteria.MaxDistance==500);
 writelines(["% Look less far"; "MaxDistance = 40"], fullfile(liveFolder,'displayCriteria.txt'));
-liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, LiveState=liveState, Steps=1, ForceCheck=true);
+liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, LiveState=liveState, Steps=1, FlagForceCheck=true);
 assert(liveState.Criteria.MaxDistance==40 && liveState.Stats.CriteriaChanges==1);
 rmdir(liveFolder, 's');
 
@@ -197,7 +197,7 @@ writerState = [];
 liveState = [];
 for writerTime = 1:0.5:3
     writerState = fcn_AnimateCar3D_writeLiveTestFiles(liveFolder, liveList, liveMotions, writerTime, LiveState=writerState);
-    liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, LiveState=liveState, Steps=1, ForceCheck=true, ...
+    liveState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, LiveState=liveState, Steps=1, FlagForceCheck=true, ...
         ShowTime=writerTime-1, GifFile=gifFile, Caption='a test run', FigNum=figNum);
 end
 gifInfo = imfinfo(gifFile);

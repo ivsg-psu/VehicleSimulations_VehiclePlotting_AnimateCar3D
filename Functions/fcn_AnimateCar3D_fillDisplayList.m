@@ -32,7 +32,7 @@ function displayList = fcn_AnimateCar3D_fillDisplayList(options)
 %           (Tier=tiers), (Time=time),...
 %           (WheelSpin=spin), (SteerAngle=steer), (WheelLift=lift),...
 %           (BodyRoll=roll), (BodyPitch=pitch), (BodyHeave=heave),...
-%           (LightStates=states), (Color=colors), (Alpha=alphas),...
+%           (Signals=states), (Color=colors), (Alpha=alphas),...
 %           (Size=sizes), (Level=levels), (ScreenSize=pixels),...
 %           (AppendTo=displayList), (FigNum=figNum))
 %
@@ -65,7 +65,7 @@ function displayList = fcn_AnimateCar3D_fillDisplayList(options)
 %      fcn_CarMesh3D_plotVehicle, with wheels in [FL FR RL RR] order.
 %      Used for near objects only. Default zeros.
 %
-%      LightStates: N x 1 structure array of light states (as in
+%      Signals: N x 1 structure array of light states (as in
 %      fcn_CarMesh3D_plotVehicle), or empty (default) for lights off.
 %      Near objects only.
 %
@@ -105,7 +105,7 @@ function displayList = fcn_AnimateCar3D_fillDisplayList(options)
 %           Objects: structure array of near and middle objects, with
 %               fields Instance, MeshID, Tier, Pose (1 x 6), WheelSpin,
 %               SteerAngle, WheelLift, BodyRoll, BodyPitch, BodyHeave,
-%               LightStates, LampFaults, Color, Alpha, Level, ScreenSize
+%               Signals, LampFaults, Color, Alpha, Level, ScreenSize
 %           Boxes: the far objects (merged), as arrays: Instance (cell),
 %               MeshID (cell), Pose (M x 6), Size (M x 3), Color (M x 3),
 %               Level (M x 1), ScreenSize (M x 1)
@@ -173,7 +173,7 @@ arguments
     options.BodyRoll = []        % N x 1
     options.BodyPitch = []       % N x 1
     options.BodyHeave = []       % N x 1
-    options.LightStates = []     % N x 1 structure array
+    options.Signals = []     % N x 1 structure array
     options.LampFaults = {}      % N x 1 cell, each a list of lamp units that are out
     options.Color = []           % N x 3 (or 1 x 3); NaN keeps mesh colors
     options.Alpha = []           % N x 1 (or one value)
@@ -280,9 +280,9 @@ if 0==flag_max_speed
             error('Alpha must be one value or %d values, from 0 to 1', Ncheck);
         end
 
-        % Check the LightStates input
-        if ~isempty(options.LightStates) && (~isstruct(options.LightStates) || numel(options.LightStates)~=Ncheck)
-            error('LightStates must be a structure array with %d entries', Ncheck);
+        % Check the Signals input
+        if ~isempty(options.Signals) && (~isstruct(options.Signals) || numel(options.Signals)~=Ncheck)
+            error('Signals must be a structure array with %d entries', Ncheck);
         end
 
         % Check the LampFaults input
@@ -397,8 +397,8 @@ for ith_object = 1:numel(objectRows)
     newObjects(ith_object).BodyRoll = bodyRoll(row);
     newObjects(ith_object).BodyPitch = bodyPitch(row);
     newObjects(ith_object).BodyHeave = bodyHeave(row);
-    if ~isempty(options.LightStates)
-        newObjects(ith_object).LightStates = options.LightStates(row);
+    if ~isempty(options.Signals)
+        newObjects(ith_object).Signals = options.Signals(row);
     end
     if ~isempty(options.LampFaults) && ~isempty(options.LampFaults{row})
         newObjects(ith_object).LampFaults = cellstr(options.LampFaults{row});
@@ -490,7 +490,7 @@ function emptyObject = fcn_INTERNAL_emptyObject
 % One display list object, with every field
 emptyObject = struct('Instance','', 'MeshID','', 'Tier','near', 'Pose',zeros(1,6), ...
     'WheelSpin',zeros(1,4), 'SteerAngle',zeros(1,2), 'WheelLift',zeros(1,4), ...
-    'BodyRoll',0, 'BodyPitch',0, 'BodyHeave',0, 'LightStates',[], 'LampFaults',{{}}, ...
+    'BodyRoll',0, 'BodyPitch',0, 'BodyHeave',0, 'Signals',[], 'LampFaults',{{}}, ...
     'Color',nan(1,3), 'Alpha',1, 'Level',NaN, 'ScreenSize',NaN);
 end % Ends fcn_INTERNAL_emptyObject
 

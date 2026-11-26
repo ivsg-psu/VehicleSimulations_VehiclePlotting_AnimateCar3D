@@ -18,7 +18,7 @@ function handles = fcn_AnimateCar3D_plotRoad(road, options)
 % FORMAT:
 %
 %       handles = fcn_AnimateCar3D_plotRoad(road, (SampleSpacing=meters),...
-%           (ShowObjects=flag), (ShowBanks=flag), (BuildingAlpha=alpha),...
+%           (FlagShowObjects=flag), (FlagShowBanks=flag), (BuildingAlpha=alpha),...
 %           (NearSideAlpha=alpha), (Colors=colors), (TimeOfDay=timeOfDay),...
 %           (AxesHandle=axesHandle), (FigNum=figNum))
 %
@@ -31,9 +31,9 @@ function handles = fcn_AnimateCar3D_plotRoad(road, options)
 %
 %      SampleSpacing: meters between samples along the road. Default 2.
 %
-%      ShowObjects: draw the road's objects. Default true.
+%      FlagShowObjects: draw the road's objects. Default true.
 %
-%      ShowBanks: on a road above or below the ground (z = 0), a grassy
+%      FlagShowBanks: on a road above or below the ground (z = 0), a grassy
 %      bank from each road edge to the ground. Default true; false when
 %      the ground follows the road (fcn_AnimateCar3D_fillTerrain).
 %
@@ -119,8 +119,8 @@ arguments
 
     road
     options.SampleSpacing = 2      % meters between samples along the road
-    options.ShowObjects = true     % draw the road's objects
-    options.ShowBanks = true       % grassy banks from raised or lowered road edges to the ground (z = 0)
+    options.FlagShowObjects = true     % draw the road's objects
+    options.FlagShowBanks = true       % grassy banks from raised or lowered road edges to the ground (z = 0)
     options.BuildingAlpha = 1      % buildings' opacity (below 1: see-through)
     options.NearSideAlpha = 0.3    % opacity of near-side (right) buildings and trees
     options.Colors = []            % colors to change, by name
@@ -314,7 +314,7 @@ for ith_road = 1:numel(roads)
                 if ith_lane==numel(lanes) && thisLane.Height(2) > 1e-9      % the outer side down to the road surface
                     surface = fcn_INTERNAL_addStrip(surface, outerPoints, [outer(:,1:2), outerZ], laneColor);
                 end
-                if options.ShowBanks && ith_lane==numel(lanes) && max(abs(outerZ)) > 0.01   % a grassy bank to the ground (z = 0)
+                if options.FlagShowBanks && ith_lane==numel(lanes) && max(abs(outerZ)) > 0.01   % a grassy bank to the ground (z = 0)
                     bankWidth = max(2, 2*abs(outerZ));
                     bank = fcn_AnimateCar3D_getRoadPoints(road, sSamples, LaneID=thisLane.ID, LaneEdge='outer', ...
                         T=sign(thisLane.ID)*bankWidth, FigNum=-1);
@@ -331,7 +331,7 @@ for ith_road = 1:numel(roads)
     end
 
     %%%% Objects
-    if options.ShowObjects
+    if options.FlagShowObjects
         for ith_object = 1:numel(road.Objects)
             thisObject = road.Objects(ith_object);
             objectAlpha = 1;

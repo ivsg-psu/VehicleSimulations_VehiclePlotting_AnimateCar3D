@@ -119,7 +119,7 @@ badContract.Functions(end+1) = struct('Name','fcn_CarMesh3D_doesNotExist', 'NumR
 badContract.Functions(1).Options{end+1} = 'NoSuchOption';
 
 % Reported, not thrown, with ThrowError=false
-checkReport = fcn_AnimateCar3D_checkCarMesh3D(Checks={'functions','inputs'}, Contract=badContract, ThrowError=false);
+checkReport = fcn_AnimateCar3D_checkCarMesh3D(Checks={'functions','inputs'}, Contract=badContract, FlagThrowError=false);
 assert(~checkReport.Passed);
 failedItems = cellstr(checkReport.Results.Item(~checkReport.Results.Passed));
 assert(any(strcmp(failedItems, 'fcn_CarMesh3D_doesNotExist')));
@@ -153,7 +153,7 @@ figure(figNum); close(figNum);
 badContract = goodReport.Contract;
 badContract.MotionColumns{11} = 'rollRate';           % the old spelling of roll_rate
 badContract.MeshFields{end+1} = 'FaceTextureCoordinates';
-checkReport = fcn_AnimateCar3D_checkCarMesh3D(Checks={'motionColumns','meshFields'}, Contract=badContract, ThrowError=false);
+checkReport = fcn_AnimateCar3D_checkCarMesh3D(Checks={'motionColumns','meshFields'}, Contract=badContract, FlagThrowError=false);
 failedMessages = strjoin(cellstr(checkReport.Results.Message(~checkReport.Results.Passed)), ' ');
 assert(contains(failedMessages, 'column 11 is "roll_rate"; expected "rollRate"'));
 assert(contains(failedMessages, 'FaceTextureCoordinates'));
@@ -167,7 +167,7 @@ figure(figNum); close(figNum);
 badContract = goodReport.Contract;
 badContract.DetailLevelsFormatVersion = 2;
 badContract.DetailLevelFields{end+1} = 'Seams';
-checkReport = fcn_AnimateCar3D_checkCarMesh3D(Checks={'detailLevels'}, Contract=badContract, ThrowError=false);
+checkReport = fcn_AnimateCar3D_checkCarMesh3D(Checks={'detailLevels'}, Contract=badContract, FlagThrowError=false);
 failedMessages = strjoin(cellstr(checkReport.Results.Message(~checkReport.Results.Passed)), ' ');
 assert(contains(failedMessages, 'AnimateCar3D knows version 2'));
 assert(contains(failedMessages, 'Seams'));

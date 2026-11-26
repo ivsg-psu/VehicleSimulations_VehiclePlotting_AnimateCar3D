@@ -16,7 +16,7 @@
 % AnimateCar3D uses the CarMesh3D library for its vehicle meshes and its
 % single-vehicle plotting functions. By default, the released CarMesh3D
 % installed in the Utilities folder is used. To develop both libraries at
-% the same time, set flag_useWorkingCarMesh3D = 1 below (or set the
+% the same time, set flagUseWorkingCarMesh3D = 1 below (or set the
 % environment variable ANIMATECAR3D_CARMESH3D_PATH to a CarMesh3D folder)
 % to use a working copy of CarMesh3D instead. Either way, exactly one copy
 % of CarMesh3D is left on the MATLAB path.
@@ -34,7 +34,7 @@
 %   %   % script_AnimateCar3D_<name>
 %   % * Removed the BreakDataIntoLaps template leftovers
 %   % * Exactly one copy of CarMesh3D is kept on the path: the installed
-%   %   % release (default), or a working copy (flag_useWorkingCarMesh3D)
+%   %   % release (default), or a working copy (flagUseWorkingCarMesh3D)
 %
 % 2026_11_20 by Sean Brennan, sbrennan@psu.edu
 % - In script_demo_AnimateCar3D
@@ -65,10 +65,10 @@ cd(filepath);
 %    empty, the folder in the environment variable
 %    ANIMATECAR3D_CARMESH3D_PATH, or, if that is empty too, a CarMesh3D
 %    folder next to this one.
-flag_useWorkingCarMesh3D = 0;
+flagUseWorkingCarMesh3D = 0;
 workingCarMesh3DFolder = '';
 if ~isempty(getenv('ANIMATECAR3D_CARMESH3D_PATH'))
-	flag_useWorkingCarMesh3D = 1;
+	flagUseWorkingCarMesh3D = 1;
 end
 
 %% START OF STANDARD INSTALLER CODE %%%%%%%%%
@@ -101,7 +101,7 @@ end
 %% Keep exactly one copy of CarMesh3D on the path
 % Done on every run (it is fast), since other work in the same MATLAB
 % session may have added another copy of CarMesh3D to the path
-carMesh3DRoot = fcn_INTERNAL_selectCarMesh3DCopy(flag_useWorkingCarMesh3D, workingCarMesh3DFolder);
+carMesh3DRoot = fcn_INTERNAL_selectCarMesh3DCopy(flagUseWorkingCarMesh3D, workingCarMesh3DFolder);
 
 
 %% Check if repo is ready for release
@@ -130,7 +130,7 @@ disp('(New to AnimateCar3D? Start with script_examples_AnimateCar3D.m: the simpl
 fprintf(1,'Using CarMesh3D from: %s\n', carMesh3DRoot);
 
 % Save the demo animations as GIFs in the Images folder? (1 = yes)
-flag_saveGifs = 1;
+flagSaveGifs = 1;
 
 
 %% Step 1. Check that CarMesh3D provides what AnimateCar3D needs
@@ -217,7 +217,7 @@ for ith_step = 1:numel(timeSteps)
     totalReused = totalReused + playerState.Stats.NumReused;
     fcn_INTERNAL_setCaption(gcf, sprintf('t = %.2f s', t));
     drawnow;
-    if flag_saveGifs && mod(ith_step-1,2)==0
+    if flagSaveGifs && mod(ith_step-1,2)==0
         % A GIF has only 256 colors. A fixed set (the first frame's 30
         % main colors, an even spread of 216, and the branch colors) keeps
         % the thin colored paths from turning gray.
@@ -319,7 +319,7 @@ for ith_step = 1:numel(timeSteps)
 
     fcn_INTERNAL_setCaption(gcf, sprintf('t = %.2f s', t));
     drawnow;
-    if flag_saveGifs && mod(ith_step-1,2)==0
+    if flagSaveGifs && mod(ith_step-1,2)==0
         gifFrame = gifFrame + 1;
         if gifFrame==1
             firstImage = getframe(gcf);
@@ -391,7 +391,7 @@ for ith_step = 1:numel(egoTime)
     fcn_INTERNAL_setCaption(gcf, sprintf('t = %.1f s: %d candidates; drawn %d near, %d middle, %d far (merged)', t, ...
         stats.NumCandidates, stats.NumNear, stats.NumMiddle, stats.NumFar));
     drawnow;
-    if flag_saveGifs && mod(ith_step-1,3)==0
+    if flagSaveGifs && mod(ith_step-1,3)==0
         gifFrame = gifFrame + 1;
         if gifFrame==1
             firstImage = getframe(gcf);
@@ -460,7 +460,7 @@ for ith_car = 1:22
     liveRows(end+1) = struct('instance',carName, 'role','traffic', 'meshID',carMesh, ...
         'color',carColors(mod(5*ith_car, size(carColors,1))+1,:), 'timeOffset',startTime); %#ok<SAGROW>
     liveMotions(end+1,1) = struct('Instance',carName, 'Time',lifeTime, 'Pose',pose, 'WheelSpin',[], ...
-        'SteerAngle',[], 'LightStates',[]); %#ok<SAGROW>
+        'SteerAngle',[], 'Signals',[]); %#ok<SAGROW>
 end
 liveList = fcn_AnimateCar3D_loadSceneList(liveRows);
 
@@ -492,7 +492,7 @@ end
 %       fcn_AnimateCar3D_playLive(liveFolder, meshSet, Criteria=criteria);
 cameraSettings = fcn_CarMesh3D_fillCameraSettings(Mode='kite', Position=[-22 -16 10], Target=[18 1 0], FieldOfView=40);
 gifFile = '';
-if flag_saveGifs
+if flagSaveGifs
     gifFile = fullfile(pwd,'Images','live_watchedFolder.gif');
     if isfile(gifFile)
         delete(gifFile);
@@ -517,7 +517,7 @@ for ith_step = 1:numel(writerTimes)
     % One step: check the folder every 0.5 s of scene time (a live run
     % would use CheckInterval, in clock time), show 1 s behind the data
     playState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, LiveState=playState, Steps=1, ...
-        Criteria=criteria, DefaultMeshID=priusID, CheckInterval=Inf, ForceCheck=mod(ith_step-1, round(0.5/dt))==0, ...
+        Criteria=criteria, DefaultMeshID=priusID, CheckInterval=Inf, FlagForceCheck=mod(ith_step-1, round(0.5/dt))==0, ...
         ShowTime=writerTime-1, CameraSettings=cameraSettings, Caption=criteriaNote, ...
         GifFile=gifFile, GifEvery=2, GifDelay=0.2, FigNum=figNum);
 end
@@ -549,7 +549,7 @@ walkerStarts = [0 0.4 0.9 1.3 1.6 2.0 0.2];
 walkerX = [36.4 37.6 36.9 38.2 37.2 36.6 38.0];
 gateRows = struct('instance','ego', 'role','ego', 'meshID',priusID, 'color',[0.05 0.2 0.6], 'timeOffset',0, 'height',NaN);
 gateMotions = {struct('Instance','ego', 'Time',egoGate.Time, 'Pose',egoGate.Pose, 'WheelSpin',egoGate.WheelSpin, ...
-    'SteerAngle',egoGate.SteerAngle, 'LightStates',egoGate.LightStates)};      % a cell array: each motion has only its own fields
+    'SteerAngle',egoGate.SteerAngle, 'Signals',egoGate.Signals)};      % a cell array: each motion has only its own fields
 for ith_walker = 1:numel(walkerStarts)
     walkTime = (0:0.2:8.5)';
     if ith_walker < numel(walkerStarts)
@@ -618,7 +618,7 @@ for ith_step = 1:numel(timeSteps)
     fcn_INTERNAL_setCaption(gcf, sprintf('t = %.1f s: %d pedestrians; ego speed %.1f m/s; gate arm at %.0f deg', ...
         t, numWalkers, egoSpeed(t), -rad2deg(interp1(gateTime, gatePitch, min(t, gateTime(end))))));
     drawnow;
-    if flag_saveGifs && mod(ith_step-1,2)==0
+    if flagSaveGifs && mod(ith_step-1,2)==0
         gifFrame = gifFrame + 1;
         if gifFrame==1
             firstImage = getframe(gcf);
@@ -697,7 +697,7 @@ for ith_step = 1:2:numel(pathTime)
         frame = getframe(gcf);
         sideImages{ith_side} = frame.cdata;
     end
-    if flag_saveGifs
+    if flagSaveGifs
         rows = min(size(sideImages{1},1), size(sideImages{2},1));
         bothSides = [sideImages{1}(1:rows,:,:), sideImages{2}(1:rows,:,:)];
         if isempty(gifColorMap)
@@ -743,11 +743,11 @@ wheelSpin = startSpin + repmat(cumsum(stepDistance)/(vehicleSpec.TireDiameter/2)
 steerAngle = fcn_CarMesh3D_calcAckermannSteering(atan(vehicleSpec.Wheelbase*curvature), vehicleSpec.Wheelbase, ...
     vehicleSpec.TrackFront, FigNum=-1);
 flagBraking = [diff(speed); 0] < -1e-6;
-lightStates = repmat(struct('Headlights','low', 'TurnLeft',false, 'TurnRight',false, 'Running',false, ...
-    'Tail','on', 'Backup',false), numel(timeSteps), 1);
-[lightStates(flagBraking).Tail] = deal('brake');
+signals = repmat(struct('LowBeam',true, 'TurnLeft',false, 'TurnRight',false, 'Running',false, ...
+    'Tail',true, 'Brake',false, 'Backup',false), numel(timeSteps), 1);
+[signals(flagBraking).Brake] = deal(true);
 motion = struct('Instance',instanceName, 'Time',timeSteps, 'Pose',[x y yaw], 'WheelSpin',wheelSpin, ...
-    'SteerAngle',steerAngle, 'LightStates',lightStates);
+    'SteerAngle',steerAngle, 'Signals',signals);
 end % Ends fcn_INTERNAL_integrateMotion
 
 %% fcn_INTERNAL_writeDemoTraffic
@@ -886,7 +886,7 @@ end % fcn_INTERNAL_checkForAutoinstall
 
 
 %% fcn_INTERNAL_selectCarMesh3DCopy
-function carMesh3DRoot = fcn_INTERNAL_selectCarMesh3DCopy(flag_useWorkingCopy, workingFolder)
+function carMesh3DRoot = fcn_INTERNAL_selectCarMesh3DCopy(flagUseWorkingCopy, workingFolder)
 % Removes every CarMesh3D folder from the MATLAB path, then adds back only
 % the chosen copy: the newest release in Utilities (CarMesh3D_<date>), or
 % a working copy. Checks that MATLAB then finds exactly one copy of the
@@ -896,7 +896,7 @@ function carMesh3DRoot = fcn_INTERNAL_selectCarMesh3DCopy(flag_useWorkingCopy, w
 % CarMesh3D or starts with CarMesh3D_ (as releases in Utilities do).
 
 % Which copy?
-if flag_useWorkingCopy
+if flagUseWorkingCopy
 	if isempty(workingFolder)
 		workingFolder = getenv('ANIMATECAR3D_CARMESH3D_PATH');
 	end

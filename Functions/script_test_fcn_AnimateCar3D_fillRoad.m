@@ -187,7 +187,7 @@ for ith_arm = 1:4
     assert(max(abs(startPoint - [7.2*cos(heading) 7.2*sin(heading) heading])) < 1e-9);
 end
 assert(numel(network.Junctions.Surfaces)==1);                    % (a square; the corners need no filling)
-network = fcn_AnimateCar3D_fillRoad(Preset='intersection', RightTurnLane=true);
+network = fcn_AnimateCar3D_fillRoad(Preset='intersection', FlagRightTurnLane=true);
 arm = network.Roads(1);
 assert(sum(strcmp({arm.LaneSections.Left.Type},'driving'))==3);
 assert(isequal(sort({arm.Objects(strcmp({arm.Objects.Type},'arrow')).Name}), {'left','right','straight'}));
@@ -204,7 +204,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
 for flagRightTurn = [false true]
-    network = fcn_AnimateCar3D_fillRoad(Preset='intersection', RightTurnLane=flagRightTurn);
+    network = fcn_AnimateCar3D_fillRoad(Preset='intersection', FlagRightTurnLane=flagRightTurn);
     connections = network.Junctions.Connections;
     assert(numel(connections)==4*3 && sum(strcmp({connections.Turn},'left'))==4 && sum(strcmp({connections.Turn},'right'))==4);
     for ith_connection = 1:numel(connections)

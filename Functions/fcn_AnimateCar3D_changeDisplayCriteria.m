@@ -13,7 +13,7 @@ function [criteria, changedNames] = fcn_AnimateCar3D_changeDisplayCriteria(crite
 %
 %   numbers         MaxDistance = 300      BoxSize = 200 80
 %                   (brackets and commas are allowed: [200, 80])
-%   true or false   HideParentAtSplit = false
+%   true or false   FlagHideParentAtSplit = false
 %   a list of text  RolesShown = ego, confederate, pedestrian
 %   text            Region = circle        Center = ego
 %   tier pairs      FixedTiers = ego near; confederate middle

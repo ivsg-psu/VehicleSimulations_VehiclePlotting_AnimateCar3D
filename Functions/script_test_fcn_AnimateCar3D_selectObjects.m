@@ -332,13 +332,13 @@ assert(norm(pathOf(displayList,'conf1_branch1','preview').XYZ(end,:) - poseAt('c
 assert(isempty(pathOf(displayList,'conf1','trail')));          % the parent ended 2 s ago
 
 % Previews only (no trails); no branch paths; the ego's path by role
-criteria = fcn_AnimateCar3D_fillDisplayCriteria(Region='circle', Radius=100, PathTrail=false, PathPreview='same');
+criteria = fcn_AnimateCar3D_fillDisplayCriteria(Region='circle', Radius=100, FlagPathTrail=false, PathPreview='same');
 [displayList, ~] = fcn_AnimateCar3D_selectObjects(catalog, 5, criteria);
 assert(~isempty(displayList.Paths) && all(strcmp({displayList.Paths.Kind},'preview')));
-criteria = fcn_AnimateCar3D_fillDisplayCriteria(Region='circle', Radius=100, BranchPaths=false);
+criteria = fcn_AnimateCar3D_fillDisplayCriteria(Region='circle', Radius=100, FlagBranchPaths=false);
 [displayList, state] = fcn_AnimateCar3D_selectObjects(catalog, 5, criteria);
 assert(isempty(displayList.Paths) && state.Stats.NumPaths==0);
-criteria = fcn_AnimateCar3D_fillDisplayCriteria(Region='circle', Radius=100, BranchPaths=false, PathRoles={'ego'});
+criteria = fcn_AnimateCar3D_fillDisplayCriteria(Region='circle', Radius=100, FlagBranchPaths=false, PathRoles={'ego'});
 [displayList, ~] = fcn_AnimateCar3D_selectObjects(catalog, 5, criteria);
 egoTrail = pathOf(displayList,'ego','trail');
 assert(numel(displayList.Paths)==1 && norm(egoTrail.XYZ(end,:) - poseAt('ego',5)) < 1e-9);
@@ -379,7 +379,7 @@ userMotion = struct('Instance','car', 'Time',userTime, 'Pose',[cumsum([0; diff(u
 userCatalog = fcn_AnimateCar3D_buildCatalog(fcn_AnimateCar3D_loadSceneList(struct('instance','car','role','ego')), ...
     Motions={userMotion});
 markerStyles = {{'Marker','o'}, {'Marker','s','MarkerSize',12,'Color',[1 0 0]}};
-criteria = fcn_AnimateCar3D_fillDisplayCriteria(Region='circle', Center=[0 0], Radius=500, BranchPaths=false, PathRoles={'ego'}, ...
+criteria = fcn_AnimateCar3D_fillDisplayCriteria(Region='circle', Center=[0 0], Radius=500, FlagBranchPaths=false, PathRoles={'ego'}, ...
     PathPreview='thin', MarkerStyles=markerStyles);
 [displayList, state] = fcn_AnimateCar3D_selectObjects(userCatalog, 5, criteria);
 userTrail = displayList.Paths(strcmp({displayList.Paths.Kind},'trail'));

@@ -12,7 +12,7 @@ function [displayList, selectorState] = fcn_AnimateCar3D_selectObjects(catalog, 
 %      looked up again only when the region has moved), plus the
 %      always-shown objects.
 %   2. Keep those that exist now, in roles that may be shown. A parent is
-%      hidden once its first branch splits off (HideParentAtSplit).
+%      hidden once its first branch splits off (FlagHideParentAtSplit).
 %   3. Region test: inside the camera's view, or the circle or box
 %      around the center (always-shown objects skip this test).
 %   4. Size on screen: D x scale / distance, with D the diagonal of the
@@ -43,7 +43,7 @@ function [displayList, selectorState] = fcn_AnimateCar3D_selectObjects(catalog, 
 %      parent's color and BranchAlpha).
 %   9. Path lines (displayList.Paths): when any member of a family (a
 %      parent and its branches) is drawn, every member's path is listed
-%      (BranchPaths); so is the path of each drawn object whose role is
+%      (FlagBranchPaths); so is the path of each drawn object whose role is
 %      in PathRoles. Each has a trail (where it has been, up to
 %      TrailSeconds back) and, with PathPreview, a preview (where it will
 %      go, up to PreviewSeconds ahead; a live object's future is not
@@ -357,7 +357,7 @@ candidates = [candidates, staticCache.Indices];
 % Always-shown objects
 roles = {objects.Role};
 flagBranch = ~cellfun(@isempty, {objects.BranchOf});
-flagAlways = ismember(roles, criteria.AlwaysShown) | (criteria.AlwaysShowBranches & flagBranch);
+flagAlways = ismember(roles, criteria.AlwaysShown) | (criteria.FlagAlwaysShowBranches & flagBranch);
 candidates = unique([candidates, find(flagAlways)]);
 
 %%%% 2. Who exists now, in a role that may be shown
@@ -365,7 +365,7 @@ candidateObjects = objects(candidates);
 flagKeep = ismember(roles(candidates), criteria.RolesShown);
 flagKeep = flagKeep & ([candidateObjects.IsStatic] | ...
     (sceneTime >= [candidateObjects.StartTime] - 1e-9 & sceneTime <= [candidateObjects.EndTime] + 1e-9));
-if criteria.HideParentAtSplit
+if criteria.FlagHideParentAtSplit
     flagKeep = flagKeep & ~([candidateObjects.HasBranches] & sceneTime >= [candidateObjects.BranchStart] - 1e-9);
 end
 candidates = candidates(flagKeep);
@@ -516,8 +516,8 @@ wheelSpin = zeros(Ndrawn,4);
 steerAngle = zeros(Ndrawn,2);
 wheelLift = zeros(Ndrawn,4);
 bodyMotion = zeros(Ndrawn,3);
-lightStates = repmat(struct('Headlights','off', 'TurnLeft',false, 'TurnRight',false, 'Running',false, ...
-    'Tail','off', 'Backup',false), Ndrawn, 1);
+signals = repmat(struct('LowBeam',false,'HighBeam',false, 'TurnLeft',false, 'TurnRight',false, 'Running',false, ...
+    'Tail',false, 'Backup',false), Ndrawn, 1);
 flagAnyLights = false;
 for ith_near = 1:numel(nearRows)
     row = nearRows(ith_near);
@@ -526,8 +526,8 @@ for ith_near = 1:numel(nearRows)
     steerAngle(row,:) = fullStates(ith_near).SteerAngle;
     wheelLift(row,:) = fullStates(ith_near).WheelLift;
     bodyMotion(row,:) = [fullStates(ith_near).BodyRoll fullStates(ith_near).BodyPitch fullStates(ith_near).BodyHeave];
-    if ~isempty(fullStates(ith_near).LightStates)
-        lightStates = fcn_INTERNAL_setLights(lightStates, row, fullStates(ith_near).LightStates);
+    if ~isempty(fullStates(ith_near).Signals)
+        signals = fcn_INTERNAL_setLights(signals, row, fullStates(ith_near).Signals);
         flagAnyLights = true;
     end
 end
@@ -537,14 +537,14 @@ if isempty(sizes)
     sizes = zeros(0,3);
 end
 if flagAnyLights
-    lightInput = lightStates;
+    lightInput = signals;
 else
     lightInput = [];
 end
 displayList = fcn_AnimateCar3D_fillDisplayList(Time=sceneTime, Instance=objectNames(drawnIndices), ...
     MeshID={objects(drawnIndices).MeshID}, Pose=drawnPoses, Tier=drawnTiers, WheelSpin=wheelSpin, ...
     SteerAngle=steerAngle, WheelLift=wheelLift, BodyRoll=bodyMotion(:,1), BodyPitch=bodyMotion(:,2), ...
-    BodyHeave=bodyMotion(:,3), LightStates=lightInput, Color=colors, Alpha=alphas, Size=sizes, ...
+    BodyHeave=bodyMotion(:,3), Signals=lightInput, Color=colors, Alpha=alphas, Size=sizes, ...
     Level=level(drawn)', ScreenSize=screenSizes(drawn)', FigNum=-1);
 
 %%%% 9. Path lines
@@ -861,7 +861,7 @@ function [paths, pathStyle, valueLimits] = fcn_INTERNAL_paths(catalog, objects, 
 % each, its trail (up to now) and its preview (the rest), with a color
 % at each point and its markers
 settings = fcn_AnimateCar3D_fillDisplayCriteria(FigNum=-1);         % defaults, for criteria made before path lines
-for settingName = {'BranchPaths','PathRoles','PathTrail','PathPreview','TrailSeconds','PreviewSeconds','PathLineType', ...
+for settingName = {'FlagBranchPaths','PathRoles','FlagPathTrail','PathPreview','TrailSeconds','PreviewSeconds','PathLineType', ...
         'PathLineWidth','PathRibbonWidth','PathColorPolicy','PathColor','PathPalette','PathColormap','PathColorLimits', ...
         'MarkerStyles','MarkerOn','ConfederateColor'}
     if isfield(criteria, settingName{1})
@@ -871,7 +871,7 @@ end
 pathStyle = struct('LineType',settings.PathLineType, 'LineWidth',settings.PathLineWidth, ...
     'RibbonWidth',settings.PathRibbonWidth, 'Preview',settings.PathPreview, 'MarkerStyles',{settings.MarkerStyles});
 paths = struct('Instance',{}, 'Kind',{}, 'XYZ',{}, 'Color',{}, 'MarkerXYZ',{}, 'MarkerStyle',{});
-flagTrail = settings.PathTrail;
+flagTrail = settings.FlagPathTrail;
 flagPreview = ~strcmp(settings.PathPreview,'none');
 if ~(flagTrail || flagPreview)
     return;
@@ -893,7 +893,7 @@ for ith_object = find(flagFamily)
     roots(ith_object) = thisIndex;
 end
 flagChosen = false(1,Nobjects);
-if settings.BranchPaths && any(flagFamily(drawnIndices))
+if settings.FlagBranchPaths && any(flagFamily(drawnIndices))
     drawnRoots = unique(roots(drawnIndices(flagFamily(drawnIndices))));
     flagChosen = flagFamily & ismember(roots, drawnRoots);
 end
@@ -1063,10 +1063,10 @@ end
 end % Ends fcn_INTERNAL_roleColor
 
 %% fcn_INTERNAL_setLights
-function lightStates = fcn_INTERNAL_setLights(lightStates, row, newState)
+function signals = fcn_INTERNAL_setLights(signals, row, newState)
 % Put one object's light state into the array (fields may differ)
 fieldNames = fieldnames(newState);
 for ith_field = 1:numel(fieldNames)
-    lightStates(row).(fieldNames{ith_field}) = newState.(fieldNames{ith_field});
+    signals(row).(fieldNames{ith_field}) = newState.(fieldNames{ith_field});
 end
 end % Ends fcn_INTERNAL_setLights

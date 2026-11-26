@@ -17,7 +17,7 @@ function liveState = fcn_AnimateCar3D_writeLiveTestFiles(folder, sceneList, moti
 %
 %       liveState = fcn_AnimateCar3D_writeLiveTestFiles(folder, sceneList, motions, sceneTime,...
 %           (LiveState=liveState), (Format=format), (DeleteAfter=seconds),...
-%           (WriteSceneList=flag), (TrafficName=name), (FigNum=figNum))
+%           (FlagWriteSceneList=flag), (TrafficName=name), (FigNum=figNum))
 %
 % INPUTS:
 %
@@ -28,7 +28,7 @@ function liveState = fcn_AnimateCar3D_writeLiveTestFiles(folder, sceneList, moti
 %      object's role, mesh, color, and time offset.
 %
 %      motions: the full motions (fields Instance, Time, Pose (K x 3 or
-%      K x 6), and optionally SteerAngle, WheelSpin, LightStates), one
+%      K x 6), and optionally SteerAngle, WheelSpin, Signals), one
 %      per object in sceneList.
 %
 %      sceneTime: write everything up to this time (seconds).
@@ -45,7 +45,7 @@ function liveState = fcn_AnimateCar3D_writeLiveTestFiles(folder, sceneList, moti
 %      DeleteAfter: delete an object's file this many seconds after its
 %      motion ends ('perObject' only). Default Inf (never).
 %
-%      WriteSceneList: write sceneList.csv at the first call. Default
+%      FlagWriteSceneList: write sceneList.csv at the first call. Default
 %      true.
 %
 %      TrafficName: the traffic file's name, without .csv. Default
@@ -110,7 +110,7 @@ arguments
     options.LiveState = []              % from the last call; [] for the first
     options.Format = 'perObject'        % 'perObject' or 'traffic'
     options.DeleteAfter = Inf           % seconds after a motion ends ('perObject')
-    options.WriteSceneList = true       % write sceneList.csv at the first call
+    options.FlagWriteSceneList = true       % write sceneList.csv at the first call
     options.TrafficName = 'traffic'     % traffic file name, without .csv
     options.FigNum = []                 % figure to plot the rows written; -1 for fast mode
 end
@@ -246,7 +246,7 @@ if isempty(liveState)
     if isfile(trafficFile)
         delete(trafficFile);
     end
-    if options.WriteSceneList
+    if options.FlagWriteSceneList
         fcn_INTERNAL_writeSceneList(fullfile(folder,'sceneList.csv'), sceneList(rowIndex), folderNames);
     end
     liveState = struct;
@@ -387,11 +387,15 @@ if isfield(thisMotion,'WheelSpin') && ~isempty(thisMotion.WheelSpin)
     columnNames = [columnNames, "wheelAngle_FL","wheelAngle_FR","wheelAngle_RL","wheelAngle_RR"];   % WheelSpin is [FL FR RL RR]
     values = [values, thisMotion.WheelSpin(newRows,:)];
 end
-if isfield(thisMotion,'LightStates') && ~isempty(thisMotion.LightStates)
-    lightStates = thisMotion.LightStates(newRows);
+if isfield(thisMotion,'Signals') && ~isempty(thisMotion.Signals)
+    signals = thisMotion.Signals(newRows);
     columnNames = [columnNames, "headlights","brakeLight"];
-    headlights = double(strcmp({lightStates.Headlights}','low')) + 2*double(strcmp({lightStates.Headlights}','high'));
-    values = [values, headlights, double(strcmp({lightStates.Tail}','brake'))];
+    % (the CSV's headlights code: 0 off, 1 low beams, 2 high beams; its
+    % brakeLight: 1 while Brake is on; missing fields are off)
+    lowBeam = fcn_INTERNAL_signalColumn(signals, 'LowBeam');
+    highBeam = fcn_INTERNAL_signalColumn(signals, 'HighBeam');
+    headlights = max(double(lowBeam), 2*double(highBeam));
+    values = [values, headlights, double(fcn_INTERNAL_signalColumn(signals, 'Brake'))];
 end
 headerText = join(columnNames, ",");
 formatText = ['%.4f', repmat(',%.6g', 1, size(values,2)-1), '\n'];
@@ -449,3 +453,15 @@ for ith_row = 1:numel(sceneRows)
 end
 fcn_INTERNAL_append(fileName, join(lines, newline) + newline, 'w');
 end % Ends fcn_INTERNAL_writeSceneList
+
+%% fcn_INTERNAL_signalColumn
+function column = fcn_INTERNAL_signalColumn(signals, signalName)
+% One true/false signal of every row, as a column (false where missing)
+column = false(numel(signals), 1);
+if isfield(signals, signalName)
+    for ith_row = 1:numel(signals)
+        value = signals(ith_row).(signalName);
+        column(ith_row) = ~isempty(value) && logical(value(1));
+    end
+end
+end % Ends fcn_INTERNAL_signalColumn

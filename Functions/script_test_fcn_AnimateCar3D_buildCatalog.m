@@ -168,11 +168,11 @@ figure(figNum); close(figNum);
 
 motionTemplate = fcn_AnimateCar3D_buildCatalog();
 assert(isequal(fieldnames(motionTemplate)', {'Instance','Time','Pose','WheelSpin','SteerAngle','WheelLift', ...
-    'BodyRoll','BodyPitch','BodyHeave','LightStates','PathColor','PathMarker'}));
+    'BodyRoll','BodyPitch','BodyHeave','Signals','PathColor','PathMarker'}));
 assert(isequal(sort(motionTemplate.PathColor.Columns), [1 3]) && motionTemplate.PathMarker.Columns==1);
 assert(motionTemplate.Instance.Required && motionTemplate.Time.Required && motionTemplate.Pose.Required);
 assert(~motionTemplate.WheelSpin.Required && motionTemplate.WheelSpin.Columns==4);
-assert(isequal(motionTemplate.Pose.Columns, [3 6]) && strcmp(motionTemplate.LightStates.Class,'struct'));
+assert(isequal(motionTemplate.Pose.Columns, [3 6]) && strcmp(motionTemplate.Signals.Class,'struct'));
 assert(all(structfun(@(f) all(isfield(f,{'Required','Columns','Class','Units','Description'})), motionTemplate)));
 printedText = evalc('fcn_AnimateCar3D_buildCatalog()');      % no output: printed
 assert(contains(printedText,'Motion template') && contains(printedText,'SteerAngle') && contains(printedText,'K x 4'));

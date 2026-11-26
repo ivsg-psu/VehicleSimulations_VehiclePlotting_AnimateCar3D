@@ -70,7 +70,7 @@ assert(update.Checked && isempty(update.Add) && update.NumInstances==0 && isinf(
 
 % At 1.5 s: the ego (16 rows) and the car (2 rows) exist
 liveState = fcn_AnimateCar3D_writeLiveTestFiles(liveFolder, sceneList, motions, 1.5);
-[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, Force=true, FigNum=figNum);
+[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, FlagForce=true, FigNum=figNum);
 
 % Check variable types
 assert(isstruct(update) && isstruct(watchState));
@@ -113,13 +113,13 @@ figure(figNum); close(figNum);
 
 pause(0.05);    % so that file dates can differ
 liveState = fcn_AnimateCar3D_writeLiveTestFiles(liveFolder, sceneList, motions, 3, LiveState=liveState);
-[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, Force=true);
+[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, FlagForce=true);
 assert(isequal(sort({update.Add.Instance}), {'car1','ego','truck1'}));
 assert(isequal(update.AddedFiles, {'truck1.csv'}) && numel(update.ChangedFiles)==2);
 truckRow = update.Add(strcmp({update.Add.Instance},'truck1'));
 assert(strcmp(truckRow.MeshID,'box') && truckRow.Size(1)==12);
 liveState = fcn_AnimateCar3D_writeLiveTestFiles(liveFolder, sceneList, motions, 5, LiveState=liveState, DeleteAfter=0.5);
-[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, Force=true);
+[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, FlagForce=true);
 assert(isequal(update.Remove, {'truck1'}) && isequal(update.DeletedFiles, {'truck1.csv'}));
 assert(update.NumInstances==2 && abs(update.LatestTime-5) < 1e-9);
 
@@ -135,7 +135,7 @@ figure(figNum); close(figNum);
 
 [update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, MinInterval=60);
 assert(~update.Checked && abs(update.LatestTime-5) < 1e-9);
-[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, Force=true);
+[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, FlagForce=true);
 assert(update.Checked && isempty(update.Add) && isempty(update.Remove));
 
 %% TEST case: A file whose last row is not complete is read later
@@ -148,14 +148,14 @@ partialFile = fullfile(liveFolder, 'walker.csv');
 fileID = fopen(partialFile, 'w');
 fprintf(fileID, 'time,X,Y,yaw\n0,0,10,0\n0.5,0.6,10,0\n1.0,1.2');   % cut off partway
 fclose(fileID);
-[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, Force=true);
+[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, FlagForce=true);
 % (the 2 complete rows are read now; the last one later)
 assert(isequal({update.Add.Instance}, {'walker'}) && numel(update.Motions.Time)==2);
 assert(strcmp(update.Skipped(1).File, 'walker.csv') && contains(update.Skipped(1).Reason, 'not complete'));
 fileID = fopen(partialFile, 'a');
 fprintf(fileID, ',10,0\n');
 fclose(fileID);
-[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, Force=true);
+[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, FlagForce=true);
 assert(isequal({update.Add.Instance}, {'walker'}) && numel(update.Motions.Time)==3);
 assert(isequal(update.AppendedFiles, {'walker.csv'}) && isempty(update.Skipped));
 assert(max(abs(update.Motions.Pose(:,1) - [0; 0.6; 1.2])) < 1e-9);
@@ -172,7 +172,7 @@ newList = fcn_AnimateCar3D_loadSceneList(struct('instance',{'ego','car1','walker
 writetable(struct2table(struct('instance',{'ego';'car1';'walker'}, 'role',{'ego';'traffic';'pedestrian'}, ...
     'color',{'0.05 0.2 0.6';'0.1 0.7 0.1';''})), fullfile(liveFolder,'sceneList.csv'));
 writelines("MaxDistance = 150", fullfile(liveFolder,'displayCriteria.txt'));
-[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, Force=true);
+[update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, FlagForce=true);
 assert(isempty(update.Motions) && numel(update.Add)==3);
 carRow = update.Add(strcmp({update.Add.Instance},'car1'));
 assert(all(abs(carRow.Color - [0.1 0.7 0.1]) < 1e-9) && isempty(carRow.MotionFile));
@@ -194,12 +194,12 @@ growTime = (0:0.1:20)';
 growYaw = 0.4*growTime;                                % turns past pi: yaw wraps in some readers
 growLines = compose('%.1f,%.4f,%.4f,%.6f', [growTime, 30*cos(growYaw), 30*sin(growYaw), growYaw]);
 writelines(["time,X,Y,yaw"; string(growLines(1:100))], growFile);
-[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, Force=true);
+[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, FlagForce=true);
 firstBytes = update.BytesRead;
 for ith_chunk = 1:4
     pause(0.02);
     writelines(string(growLines(100+(ith_chunk-1)*25+1 : 100+ith_chunk*25)), growFile, WriteMode='append');
-    [update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, Force=true);
+    [update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, FlagForce=true);
     assert(isequal(update.AppendedFiles, {'spinner.csv'}) && isempty(update.ReplacedFiles));
     assert(update.BytesRead < firstBytes/2);           % only the new rows (and one row before)
 end
@@ -216,39 +216,39 @@ figure(figNum); close(figNum);
 
 % A replaced motion file (shorter, other numbers): read whole
 writelines(["time,X,Y,yaw"; "0,5,5,0"; "1,6,5,0"], growFile);
-[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, Force=true);
+[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, FlagForce=true);
 assert(isequal(update.ReplacedFiles, {'spinner.csv'}) && numel(update.Motions.Time)==2 && update.Motions.Pose(1,1)==5);
 assert(isempty(update.Remove));
 
 % The same size, but other numbers (a new date): read whole
 pause(1.1);                                             % (so the date differs)
 writelines(["time,X,Y,yaw"; "0,7,5,0"; "1,8,5,0"], growFile);
-[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, Force=true);
+[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, FlagForce=true);
 assert(isequal(update.ReplacedFiles, {'spinner.csv'}) && update.Motions.Pose(1,1)==7);
 
 % Deleted and made again between checks: read whole, not removed
 delete(growFile);
 writelines(["time,X,Y,yaw"; "0,9,5,0"; "1,10,5,0"; "2,11,5,0"], growFile);
-[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, Force=true);
+[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, FlagForce=true);
 assert(isempty(update.Remove) && numel(update.Motions.Time)==3 && update.Motions.Pose(1,1)==9);
 
 % A traffic file grows by object (one new row for car 2), then is
 % replaced without car 1: car 1 is removed
 trafficFile = fullfile(growFolder, 'road.csv');
 writelines(["id,time,X,Y,yaw"; "1,0,0,0,0"; "2,0,50,4,3.1"; "1,1,10,0,0"; "2,1,40,4,3.1"], trafficFile);
-[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, Force=true);
+[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, FlagForce=true);
 assert(isequal(sort({update.Add.Instance}), {'road_1','road_2'}));
 writelines("2,2,30,4,3.1", trafficFile, WriteMode='append');
-[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, Force=true);
+[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, FlagForce=true);
 assert(isequal(update.AppendedFiles, {'road.csv'}) && isequal({update.Motions.Instance}, {'road_2'}));
 assert(isequal(update.Motions.Time(:)', [0 1 2]) && update.Motions.Pose(3,1)==30);
 writelines(["id,time,X,Y,yaw"; "2,0,50,4,3.1"; "2,1,40,4,3.1"; "2,2,30,4,3.1"; "2,3,20,4,3.1"], trafficFile);
-[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, Force=true);
+[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, FlagForce=true);
 assert(isequal(update.ReplacedFiles, {'road.csv'}) && isequal(update.Remove, {'road_1'}) && update.NumInstances==2);
 
 % A deleted file removes its object
 delete(trafficFile);
-[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, Force=true);
+[update, growState] = fcn_AnimateCar3D_watchFolder(growFolder, WatchState=growState, FlagForce=true);
 assert(isequal(update.Remove, {'road_2'}) && update.NumInstances==1 && ~isKey(growState.Motions, 'road_2'));
 rmdir(growFolder, 's');
 
@@ -265,7 +265,7 @@ watchState = [];
 catalog = [];
 for sceneTime = 0:0.5:6
     liveState = fcn_AnimateCar3D_writeLiveTestFiles(liveFolder, sceneList, motions, sceneTime, LiveState=liveState);
-    [update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, Force=true);
+    [update, watchState] = fcn_AnimateCar3D_watchFolder(liveFolder, WatchState=watchState, FlagForce=true);
     catalog = fcn_AnimateCar3D_updateCatalog(catalog, Add=update.Add, Motions=update.Motions, Remove=update.Remove);
 end
 fullCatalog = fcn_AnimateCar3D_buildCatalog(sceneList, Motions=motions);

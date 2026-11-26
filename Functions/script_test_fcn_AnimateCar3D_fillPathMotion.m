@@ -51,7 +51,7 @@ figure(figNum); close(figNum);
 motion = fcn_AnimateCar3D_fillPathMotion(centerlineOptions{1}.XY, Speed=12, FigNum=figNum);
 
 % Check variable types
-assert(isstruct(motion) && ischar(motion.Instance) && isstruct(motion.LightStates));
+assert(isstruct(motion) && ischar(motion.Instance) && isstruct(motion.Signals));
 
 % Check variable sizes
 K = numel(motion.Time);
@@ -117,7 +117,7 @@ figure(figNum); close(figNum);
 
 slowing = fcn_AnimateCar3D_fillPathMotion(straightPath, Speed=@(s) 15 - 0.1*s);
 assert(abs(slowing.Speed(1) - 15) < 1e-9 && abs(slowing.Speed(end) - 5) < 1e-6);
-assert(all(strcmp({slowing.LightStates(2:end-1).Tail}, 'brake')));
+assert(all([slowing.Signals(2:end-1).Brake]));
 middle = round(numel(slowing.Time)/2);
 assert(slowing.BodyPitch(middle) > 0 && all(abs(slowing.BodyRoll) < 1e-9));   % (nose down when braking)
 % (a stop: waits 3 s at 50 m, brake lights on)
@@ -125,9 +125,9 @@ straightPath = [(0:1:100)' zeros(101,1)];
 stopping = fcn_AnimateCar3D_fillPathMotion(straightPath, Speed=@(s) max(0.1, min(10, sqrt(2*2*abs(s - 50)))), Stops=[50 3], FigNum=-1);
 stoppedRows = abs(stopping.Distance - 50) < 1e-6;
 assert(max(stopping.Time(stoppedRows)) - min(stopping.Time(stoppedRows)) >= 3 - 0.06 && all(stopping.Speed(stoppedRows)==0));
-assert(all(strcmp({stopping.LightStates(stoppedRows).Tail}, 'brake')) && abs(stopping.Distance(end) - 100) < 1e-9);
+assert(all([stopping.Signals(stoppedRows).Brake]) && abs(stopping.Distance(end) - 100) < 1e-9);
 byPoint = fcn_AnimateCar3D_fillPathMotion(straightPath, Speed=linspace(5, 10, 101)');
-assert(all(strcmp({byPoint.LightStates.Tail}, 'on')) && abs(byPoint.Speed(end) - 10) < 1e-6);
+assert(all([byPoint.Signals.Tail]) && ~any([byPoint.Signals.Brake]) && abs(byPoint.Speed(end) - 10) < 1e-6);
 
 %% TEST case: On a mountain road: height, pitch, and roll from the road
 figNum = 20009;

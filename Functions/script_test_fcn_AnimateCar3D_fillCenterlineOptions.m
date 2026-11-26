@@ -176,7 +176,7 @@ twoLaneRoad = fcn_AnimateCar3D_fillRoad(Preset='twoLane');
 fromMiddle = fcn_AnimateCar3D_fillCenterlineOptions(twoLaneRoad, Start=struct('Road','1', 'LaneID',1, 'S',200, 'Direction',-1), Spacing=5);
 assert(norm(fromMiddle{1}.XY(1,:) - [200 1.8]) < 1e-9 && norm(fromMiddle{1}.XY(end,:) - [0 1.8]) < 1e-9);
 assert(headingError(fromMiddle{1}.Heading(1), pi) < 1e-9 && numel(fromMiddle{1}.S)==41);
-networkB = fcn_AnimateCar3D_fillRoad(Preset='intersection', RightTurnLane=true);
+networkB = fcn_AnimateCar3D_fillRoad(Preset='intersection', FlagRightTurnLane=true);
 optionsB = fcn_AnimateCar3D_fillCenterlineOptions(networkB);
 assert(isequal(sort(cellfun(@(o) o.Name, optionsB, 'UniformOutput', false)), sort({'straight','lane 1, left turn','lane 3, right turn'})));
 
