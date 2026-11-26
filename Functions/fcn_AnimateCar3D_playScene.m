@@ -149,6 +149,12 @@ function playerState = fcn_AnimateCar3D_playScene(displayList, meshSet, options)
 %   %   % ground ribbons, or both; one color or a color at each point;
 %   %   % markers from MarkerStyles; kept from step to step and hidden;
 %   %   % NumPaths in Stats
+%
+% 2026_11_26 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_AnimateCar3D_playScene
+%   % * Near objects pass their LampFaults (lamp units that are out) to
+%   %   % fcn_CarMesh3D_plotVehicle when they differ from the faults on the
+%   %   % reused handles ({''} clears them) (drafted with Claude)
 
 % TO-DO:
 %
@@ -434,6 +440,23 @@ for ith_object = 1:numel(objects)
             'BodyHeave',thisObject.BodyHeave, 'PlotHandles',pool(entryIndex).Handles, 'FigNum',-1};
         if ~isempty(thisObject.LightStates)
             plotArguments = [plotArguments, {'LightStates',thisObject.LightStates}]; %#ok<AGROW>
+        end
+        % Lamp faults: pass them only when they differ from those already
+        % on these handles (a reused entry may carry another object's)
+        thisFaults = {};
+        if isfield(thisObject,'LampFaults') && ~isempty(thisObject.LampFaults)
+            thisFaults = cellstr(thisObject.LampFaults);
+        end
+        handleFaults = {};
+        if isappdata(pool(entryIndex).Handles.Transform,'LampFaults')
+            handleFaults = getappdata(pool(entryIndex).Handles.Transform,'LampFaults');
+        end
+        if ~isequal(sort(thisFaults(:)), sort(cellstr(handleFaults(:))))
+            if isempty(thisFaults)
+                plotArguments = [plotArguments, {'LampFaults',{''}}]; %#ok<AGROW>
+            else
+                plotArguments = [plotArguments, {'LampFaults',thisFaults}]; %#ok<AGROW>
+            end
         end
         fcn_CarMesh3D_plotVehicle(meshEntry.Full, plotArguments{:});
         stats.NumNear = stats.NumNear + 1;

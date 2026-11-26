@@ -129,6 +129,11 @@ function checkReport = fcn_AnimateCar3D_checkCarMesh3D(options)
 %   %   % in the vehicle folder rules: the GUI test vehicle has no
 %   %   % vehicleParameters file, and is not for animating
 %   % * fcn_CarMesh3D_updateCamera's FollowHeight in the contract
+%
+% 2026_11_26 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_AnimateCar3D_checkCarMesh3D
+%   % * fcn_CarMesh3D_plotVehicle's LampFaults option in the contract (the
+%   %   % scene player passes each near object's lamp faults)
 
 % TO-DO:
 %
@@ -394,7 +399,7 @@ function contract = fcn_INTERNAL_defaultContract
 % Functions: name, number of required (positional) inputs, and the
 % Name=Value options AnimateCar3D uses
 functionList = {
-    'fcn_CarMesh3D_plotVehicle',            1, {'Pose','PlotHandles','WheelSpin','SteerAngle','WheelLift','BodyRoll','BodyPitch','BodyHeave','LightStates','LightEffects','FigNum'}
+    'fcn_CarMesh3D_plotVehicle',            1, {'Pose','PlotHandles','WheelSpin','SteerAngle','WheelLift','BodyRoll','BodyPitch','BodyHeave','LightStates','LampFaults','LightEffects','FigNum'}
     'fcn_CarMesh3D_loadMotionCSV',          1, {'VehicleSpec','SampleTime','ColumnNames','FigNum'}
     'fcn_CarMesh3D_saveMotionCSV',          2, {'BodyRoll','BodyPitch','BodyHeave','WheelLift','Lights','FigNum'}
     'fcn_CarMesh3D_fillTrajectory',         0, {'Path','Waypoints','Speed','Duration','SampleTime','StartPose','VehicleSpec','WheelSlip','FigNum'}

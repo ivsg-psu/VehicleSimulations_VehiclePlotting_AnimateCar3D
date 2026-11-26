@@ -286,6 +286,30 @@ assert(isempty(playerState.Pool));
 assert(isempty(findobj(gca,'Type','hgtransform')));
 assert(isempty(findobj(gca,'-regexp','Tag','AnimateCar3D path')));
 
+%% TEST case: Lamp faults are passed to near objects, and cleared when gone
+figNum = 20007;
+titleString = sprintf('TEST case: Lamp faults are passed to near objects, and cleared when gone');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+lightsOn = struct('Headlights','low','Tail',true);
+oneCar = fcn_AnimateCar3D_fillDisplayList(Instance='ego', MeshID='sample', Pose=[0 0 0], LightStates=lightsOn);
+faultState = fcn_AnimateCar3D_playScene(oneCar, meshSet, FigNum=figNum);
+egoHandles = faultState.Pool(1).Handles;
+unitNames = {egoHandles.LampSetup.Units.Name};
+assert(~isempty(unitNames));
+faultyCar = fcn_AnimateCar3D_fillDisplayList(Instance='ego', MeshID='sample', Pose=[1 0 0], ...
+    LightStates=lightsOn, LampFaults={unitNames(1)});
+faultState = fcn_AnimateCar3D_playScene(faultyCar, meshSet, PlayerState=faultState);
+assert(isequal(cellstr(getappdata(egoHandles.Transform,'LampFaults')), unitNames(1)));
+
+% The same faults again: nothing to pass; then none: the fault is cleared
+faultState = fcn_AnimateCar3D_playScene(faultyCar, meshSet, PlayerState=faultState);
+assert(isequal(cellstr(getappdata(egoHandles.Transform,'LampFaults')), unitNames(1)));
+faultState = fcn_AnimateCar3D_playScene(oneCar, meshSet, PlayerState=faultState);
+assert(isempty(getappdata(egoHandles.Transform,'LampFaults')));
+fcn_AnimateCar3D_playScene([], meshSet, PlayerState=faultState, Action='clear');
+
 %% TEST case: Simple shapes: pedestrians, a raised gate arm, posts, and a far car
 figNum = 20005;
 titleString = sprintf('TEST case: Simple shapes: pedestrians, a raised gate arm, posts, and a far car');

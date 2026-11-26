@@ -118,6 +118,17 @@ assert(isnan(displayList.Boxes.Level) && displayList.Boxes.ScreenSize==12);
 displayList = fcn_AnimateCar3D_fillDisplayList(Instance='d', MeshID='sample', Pose=[0 0 0], Tier='middle');
 assert(isnan(displayList.Objects.Level) && isnan(displayList.Objects.ScreenSize));
 
+%% TEST case: Lamp faults, per object (near objects only)
+displayList = fcn_AnimateCar3D_fillDisplayList(Instance={'a','b','c'}, MeshID='sample', Pose=zeros(3,3), ...
+    Tier={'near','near','far'}, LampFaults={{'rear-left tail/brake lamp'}; {}; {'front-left headlamp'}});
+assert(isequal(displayList.Objects(1).LampFaults, {'rear-left tail/brake lamp'}));
+assert(isempty(displayList.Objects(2).LampFaults));
+displayList = fcn_AnimateCar3D_fillDisplayList(Instance='d', MeshID='sample', Pose=[0 0 0], ...
+    LampFaults={'front-right headlamp'}, AppendTo=displayList);
+assert(isequal(displayList.Objects(3).LampFaults, {'front-right headlamp'}));
+displayList = fcn_AnimateCar3D_fillDisplayList(Instance='e', MeshID='sample', Pose=[0 0 0]);
+assert(isfield(displayList.Objects,'LampFaults') && isempty(displayList.Objects.LampFaults));
+
 %% TEST case: Simple shapes are always far
 displayList = fcn_AnimateCar3D_fillDisplayList(Instance={'b','v','p'}, MeshID={'box','sample','Pedestrian'}, ...
     Pose=zeros(3,3), Size=[10 5 3; NaN NaN NaN; NaN NaN NaN]);

@@ -69,6 +69,11 @@ function displayList = fcn_AnimateCar3D_fillDisplayList(options)
 %      fcn_CarMesh3D_plotVehicle), or empty (default) for lights off.
 %      Near objects only.
 %
+%      LampFaults: N x 1 cell array; each cell lists the lamp units of
+%      that object that are out (unit names as in fcn_CarMesh3D_lampUnits,
+%      for example {'rear-left tail/brake lamp'}), or is empty for none.
+%      Empty (default) for no faults. Near objects only.
+%
 %      Color: N x 3 colors to tint each object (or one row for all);
 %      NaN rows keep the mesh's own colors (default). For far boxes,
 %      the box color (NaN gives gray).
@@ -100,7 +105,7 @@ function displayList = fcn_AnimateCar3D_fillDisplayList(options)
 %           Objects: structure array of near and middle objects, with
 %               fields Instance, MeshID, Tier, Pose (1 x 6), WheelSpin,
 %               SteerAngle, WheelLift, BodyRoll, BodyPitch, BodyHeave,
-%               LightStates, Color, Alpha, Level, ScreenSize
+%               LightStates, LampFaults, Color, Alpha, Level, ScreenSize
 %           Boxes: the far objects (merged), as arrays: Instance (cell),
 %               MeshID (cell), Pose (M x 6), Size (M x 3), Color (M x 3),
 %               Level (M x 1), ScreenSize (M x 1)
@@ -136,6 +141,11 @@ function displayList = fcn_AnimateCar3D_fillDisplayList(options)
 %   % * Added Paths (empty; the selector fills it)
 %   % * Added Level and ScreenSize (for detail levels); the far tier is now
 %   %   % reduced meshes merged in one patch
+%
+% 2026_11_26 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_AnimateCar3D_fillDisplayList
+%   % * Added LampFaults (lamp units that are out, per object), passed to
+%   %   % fcn_CarMesh3D_plotVehicle for near objects (drafted with Claude)
 
 % TO-DO:
 %
@@ -164,6 +174,7 @@ arguments
     options.BodyPitch = []       % N x 1
     options.BodyHeave = []       % N x 1
     options.LightStates = []     % N x 1 structure array
+    options.LampFaults = {}      % N x 1 cell, each a list of lamp units that are out
     options.Color = []           % N x 3 (or 1 x 3); NaN keeps mesh colors
     options.Alpha = []           % N x 1 (or one value)
     options.Size = []            % N x 3 box sizes; NaN uses the mesh size
@@ -272,6 +283,12 @@ if 0==flag_max_speed
         % Check the LightStates input
         if ~isempty(options.LightStates) && (~isstruct(options.LightStates) || numel(options.LightStates)~=Ncheck)
             error('LightStates must be a structure array with %d entries', Ncheck);
+        end
+
+        % Check the LampFaults input
+        if ~isempty(options.LampFaults) && (~iscell(options.LampFaults) || numel(options.LampFaults)~=Ncheck ...
+                || ~all(cellfun(@(x) isempty(x) || iscellstr(x) || ischar(x) || isstring(x), options.LampFaults)))
+            error('LampFaults must be a cell array with %d entries, each a list of lamp unit names or empty', Ncheck);
         end
 
         % Check the AppendTo input
@@ -383,6 +400,9 @@ for ith_object = 1:numel(objectRows)
     if ~isempty(options.LightStates)
         newObjects(ith_object).LightStates = options.LightStates(row);
     end
+    if ~isempty(options.LampFaults) && ~isempty(options.LampFaults{row})
+        newObjects(ith_object).LampFaults = cellstr(options.LampFaults{row});
+    end
     newObjects(ith_object).Color = colors(row,:);
     newObjects(ith_object).Alpha = alphas(row);
     newObjects(ith_object).Level = levels(row);
@@ -470,7 +490,7 @@ function emptyObject = fcn_INTERNAL_emptyObject
 % One display list object, with every field
 emptyObject = struct('Instance','', 'MeshID','', 'Tier','near', 'Pose',zeros(1,6), ...
     'WheelSpin',zeros(1,4), 'SteerAngle',zeros(1,2), 'WheelLift',zeros(1,4), ...
-    'BodyRoll',0, 'BodyPitch',0, 'BodyHeave',0, 'LightStates',[], ...
+    'BodyRoll',0, 'BodyPitch',0, 'BodyHeave',0, 'LightStates',[], 'LampFaults',{{}}, ...
     'Color',nan(1,3), 'Alpha',1, 'Level',NaN, 'ScreenSize',NaN);
 end % Ends fcn_INTERNAL_emptyObject
 
