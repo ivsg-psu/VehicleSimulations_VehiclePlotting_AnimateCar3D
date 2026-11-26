@@ -14,7 +14,7 @@ function checkReport = fcn_AnimateCar3D_checkCarMesh3D(options)
 %   inputs          each of those functions still takes the same number
 %                   of required inputs, and still has every Name=Value
 %                   option AnimateCar3D passes to it
-%   motionColumns   fcn_CarMesh3D_saveMotionCSV writes the 30 standard
+%   motionColumns   fcn_CarMesh3D_saveMotionCSV writes the 36 standard
 %                   motion columns, in order, and
 %                   fcn_CarMesh3D_loadMotionCSV returns every field
 %                   AnimateCar3D reads
@@ -401,7 +401,7 @@ function contract = fcn_INTERNAL_defaultContract
 functionList = {
     'fcn_CarMesh3D_plotVehicle',            1, {'Pose','PlotHandles','WheelSpin','SteerAngle','WheelLift','BodyRoll','BodyPitch','BodyHeave','Signals','LampFaults','FlagLightEffects','FigNum'}
     'fcn_CarMesh3D_loadMotionCSV',          1, {'VehicleSpec','SampleTime','ColumnNames','FigNum'}
-    'fcn_CarMesh3D_saveMotionCSV',          2, {'BodyRoll','BodyPitch','BodyHeave','WheelLift','Lights','FigNum'}
+    'fcn_CarMesh3D_saveMotionCSV',          2, {'BodyRoll','BodyPitch','BodyHeave','WheelLift','Signals','FigNum'}
     'fcn_CarMesh3D_fillTrajectory',         0, {'Path','Waypoints','Speed','Duration','SampleTime','StartPose','VehicleSpec','WheelSlip','FigNum'}
     'fcn_CarMesh3D_calcAckermannSteering',  3, {'AckermannFraction','FigNum'}
     'fcn_CarMesh3D_plotScene',              0, {'GroundExtent','GridSpacing','Cubes','PathXY','TimeOfDay','FigNum'}
@@ -421,13 +421,14 @@ functionList = {
     };
 contract.Functions = cell2struct(functionList, {'Name','NumRequiredInputs','Options'}, 2);
 
-% The 30 standard motion columns, in order (fcn_CarMesh3D_saveMotionCSV)
+% The 36 standard motion columns, in order (fcn_CarMesh3D_saveMotionCSV)
 contract.MotionColumns = {'time','X','Y','Z','roll','pitch','yaw','U','V','W', ...
     'roll_rate','pitch_rate','yaw_rate', ...
     'wheelSpeed_FL','wheelSpeed_RL','wheelSpeed_RR','wheelSpeed_FR', ...
     'wheelLift_FL','wheelLift_RL','wheelLift_RR','wheelLift_FR', ...
     'roadRoll','roadPitch','steer_FL','steer_FR', ...
-    'headlights','indicator','brakeLight','reverseLight','runningLights'};
+    'signalLowBeam','signalHighBeam','signalRunning','signalParking','signalTurnLeft','signalTurnRight', ...
+    'signalHazards','signalTail','signalBrake','signalBackup','signalFog'};
 
 % Fields of the motion returned by fcn_CarMesh3D_loadMotionCSV
 contract.MotionFields = {'Time','Pose','BodyRoll','BodyPitch','BodyHeave','Speed', ...

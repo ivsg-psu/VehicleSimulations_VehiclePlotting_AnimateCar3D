@@ -389,13 +389,16 @@ if isfield(thisMotion,'WheelSpin') && ~isempty(thisMotion.WheelSpin)
 end
 if isfield(thisMotion,'Signals') && ~isempty(thisMotion.Signals)
     signals = thisMotion.Signals(newRows);
-    columnNames = [columnNames, "headlights","brakeLight"];
-    % (the CSV's headlights code: 0 off, 1 low beams, 2 high beams; its
-    % brakeLight: 1 while Brake is on; missing fields are off)
-    lowBeam = fcn_INTERNAL_signalColumn(signals, 'LowBeam');
-    highBeam = fcn_INTERNAL_signalColumn(signals, 'HighBeam');
-    headlights = max(double(lowBeam), 2*double(highBeam));
-    values = [values, headlights, double(fcn_INTERNAL_signalColumn(signals, 'Brake'))];
+    % (CarMesh3D's signal columns, 0 or 1, for the signals these motions
+    % carry; missing fields are off. The turn signals are left out: a
+    % motion's TurnLeft is the lamp lit at that moment, and the reader
+    % would blink it a second time)
+    for signalName = ["LowBeam","HighBeam","Running","Parking","Tail","Brake","Backup","Fog"]
+        if isfield(signals, signalName)
+            columnNames = [columnNames, "signal" + signalName]; %#ok<AGROW>
+            values = [values, double(fcn_INTERNAL_signalColumn(signals, char(signalName)))]; %#ok<AGROW>
+        end
+    end
 end
 headerText = join(columnNames, ",");
 formatText = ['%.4f', repmat(',%.6g', 1, size(values,2)-1), '\n'];
