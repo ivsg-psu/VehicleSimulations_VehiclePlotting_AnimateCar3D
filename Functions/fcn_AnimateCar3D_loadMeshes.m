@@ -125,6 +125,15 @@ function meshSet = fcn_AnimateCar3D_loadMeshes(meshIDs, options)
 %   %   % LowFaces option and the Low and LowFaces fields
 %   % * The sample car's mesh and levels are kept in a cache file
 %   %   % (SampleCacheFile, in MATLAB's temporary folder)
+%
+% 2026_11_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_AnimateCar3D_loadMeshes
+%   % * The full mesh comes from fcn_CarMesh3D_meshWithLabelEdits: the
+%   %   % finished mesh with its saved label fixes, so fixes painted since
+%   %   % the vehicle was last built show in the animator (Sean, Q73 (B):
+%   %   % the flow of vehicles out of CarMesh3D into the animator);
+%   %   % fcn_CarMesh3D_loadDetailLevels likewise remakes levels older
+%   %   % than the mesh or its fixes
 
 % TO-DO:
 %
@@ -273,8 +282,9 @@ for ith_mesh = 1:length(meshIDs)
         if ~vehicleFiles.HasMesh
             error('The vehicle %s has no finished mesh (%s). Run its CarMesh3D vehicle script first.', thisID, vehicleFiles.MeshFile);
         end
-        loaded = load(vehicleFiles.MeshFile, 'vehicleMesh');
-        fullMesh = loaded.vehicleMesh;
+        % (the finished mesh with its saved label fixes, so fixes painted
+        % since the vehicle was last built show; the levels likewise)
+        fullMesh = fcn_CarMesh3D_meshWithLabelEdits(thisID, FigNum=-1);
         detailLevels = fcn_CarMesh3D_loadDetailLevels(thisID, MakeIfMissing=true, FigNum=-1);
     end
 

@@ -120,6 +120,15 @@ function checkReport = fcn_AnimateCar3D_checkCarMesh3D(options)
 %   %   % fcn_CarMesh3D_loadDetailLevels, the levels file's fields and
 %   %   % format version, and LevelsFile and HasLevels in the vehicle
 %   %   % folder rules
+%
+% 2026_11_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_AnimateCar3D_checkCarMesh3D
+%   % * fcn_CarMesh3D_meshWithLabelEdits added to the contract (the
+%   %   % meshes now come with their saved label fixes)
+%   % * Sample vehicles (CarMesh3D's own test vehicles) are passed over
+%   %   % in the vehicle folder rules: the GUI test vehicle has no
+%   %   % vehicleParameters file, and is not for animating
+%   % * fcn_CarMesh3D_updateCamera's FollowHeight in the contract
 
 % TO-DO:
 %
@@ -392,7 +401,7 @@ functionList = {
     'fcn_CarMesh3D_calcAckermannSteering',  3, {'AckermannFraction','FigNum'}
     'fcn_CarMesh3D_plotScene',              0, {'GroundExtent','GridSpacing','Cubes','PathXY','TimeOfDay','FigNum'}
     'fcn_CarMesh3D_fillCameraSettings',     0, {'Mode','Position','PositionFrame','Target','TargetFrame','FieldOfView','FigNum'}
-    'fcn_CarMesh3D_updateCamera',           2, {'Time','AxesHandle','FigNum'}
+    'fcn_CarMesh3D_updateCamera',           2, {'Time','AxesHandle','FollowHeight','FigNum'}
     'fcn_CarMesh3D_saveGifFrame',           3, {'DelayTime','FigNum'}
     'fcn_CarMesh3D_findVehicleFiles',       1, {'DataFolder','FigNum'}
     'fcn_CarMesh3D_loadVehicleSpec',        1, {'FigNum'}
@@ -403,6 +412,7 @@ functionList = {
     'fcn_CarMesh3D_simplifyMesh',           1, {'TargetFaces','FigNum'}
     'fcn_CarMesh3D_makeDetailLevels',       1, {'FigNum'}
     'fcn_CarMesh3D_loadDetailLevels',       1, {'DataFolder','MakeIfMissing','FigNum'}
+    'fcn_CarMesh3D_meshWithLabelEdits',     1, {'FigNum'}
     };
 contract.Functions = cell2struct(functionList, {'Name','NumRequiredInputs','Options'}, 2);
 
@@ -685,6 +695,9 @@ try
     end
     for ith_vehicle = 1:length(allVehicles)
         vehicleID = allVehicles(ith_vehicle).ID;
+        if isfield(allVehicles, 'IsSample') && allVehicles(ith_vehicle).IsSample
+            continue;   % (a sample made for CarMesh3D's own tests, such as its GUI test vehicle: not for animating)
+        end
         problems = {};
         if isempty(regexp(vehicleID, contract.VehicleIDPattern, 'once'))
             problems{end+1} = 'name does not follow YEAR_Make_Model_Trimline'; %#ok<AGROW>

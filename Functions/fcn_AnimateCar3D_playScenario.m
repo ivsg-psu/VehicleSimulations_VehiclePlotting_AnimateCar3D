@@ -140,6 +140,13 @@ function playResult = fcn_AnimateCar3D_playScenario(scenario, options)
 % - In fcn_AnimateCar3D_playScenario
 %   % * Added the Terrain option: the ground around roads with hills or banking;
 %   % * CameraPitch; TimeOfDay ('night': night lighting, colors, lit windows, light effects)
+%
+% 2026_11_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_AnimateCar3D_playScenario
+%   % * The camera raised once on hills: fcn_CarMesh3D_updateCamera is
+%   %   % called with FollowHeight=false, since this function raises the
+%   %   % camera with the followed object itself (CarMesh3D's camera began
+%   %   % following height by default on 2026_11_20, so it rose twice)
 
 % TO-DO:
 %
@@ -399,8 +406,11 @@ for ith_frame = 1:numel(frameTimes)
                 swingTurn = swingFunction(thisTime)*pi/180 - rigBearing;
                 cameraPose(end) = cameraPose(end) + swingTurn;
             end
-            fcn_CarMesh3D_updateCamera(cameraSettings, cameraPose, Time=thisTime, AxesHandle=axesHandle, FigNum=-1);
-            % (CarMesh3D's camera keeps to z = 0: raise it with the followed object)
+            fcn_CarMesh3D_updateCamera(cameraSettings, cameraPose, Time=thisTime, AxesHandle=axesHandle, ...
+                FollowHeight=false, FigNum=-1);
+            % (CarMesh3D's camera kept to z = 0 by FollowHeight=false: raised
+            % here with the followed object, once; CarMesh3D raises it by
+            % default since 2026_11_20, which raised it twice)
             heightUp = [0 0 followState.Pose(3)];
             set(axesHandle, 'CameraPosition', get(axesHandle, 'CameraPosition') + heightUp, ...
                 'CameraTarget', get(axesHandle, 'CameraTarget') + heightUp);

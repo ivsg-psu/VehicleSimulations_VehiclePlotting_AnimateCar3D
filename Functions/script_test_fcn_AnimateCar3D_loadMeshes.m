@@ -9,6 +9,14 @@
 % 2026_11_19 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_AnimateCar3D_loadMeshes
 %   % * First write of the code (drafted with Claude)
+%
+% 2026_11_25 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_AnimateCar3D_loadMeshes
+%   % * The level face counts are read from CarMesh3D
+%   %   % (fcn_CarMesh3D_loadDetailLevels), not written in: CarMesh3D's
+%   %   % rebuild of 2026-11-24 (seats and steering wheel) changed them for
+%   %   % the Prius and the Transit Connect; the Prius's size diagonal is
+%   %   % now 5.17 m (was 5.14 m)
 
 % TO-DO:
 %
@@ -59,12 +67,13 @@ assert(isscalar(entry.RearOverhang) && isscalar(entry.SizeDiagonal));
 
 % Check variable values: the Prius's ladder (from its levels file), its
 % size (4.48 m long, D = 5.14 m), and its rear overhang (about 0.86 m)
-assert(isequal(entry.LevelFaces, [1026 512 256 128 64 32 16 5]));
+expectedLevels = fcn_CarMesh3D_loadDetailLevels('2013_Toyota_Prius_Four', FigNum=-1);   % (from CarMesh3D: a rebuild changes the counts)
+assert(isequal(entry.LevelFaces, [expectedLevels.Levels.Faces]));
 assert(entry.Levels(end).IsBox && ~any([entry.Levels(1:end-1).IsBox]));
 assert(entry.TopScreenSize==105 && abs(entry.Levels(1).MaxScreenSize-105)<1e-9);
 assert(all(diff([entry.Levels.MaxScreenSize]) < 0));
 assert(abs(entry.Size(1) - 4.48) < 0.02);
-assert(abs(entry.SizeDiagonal - 5.14) < 0.01);
+assert(abs(entry.SizeDiagonal - 5.17) < 0.01);   % (5.14 before the 2026-11-24 rebuild)
 assert(abs(entry.RearOverhang - 0.856) < 0.05);
 assert(isequal(meshSet.IDs, {'sample','2013_Toyota_Prius_Four'}));
 % The sample car is small: its ladder starts below 105 px (a level that
@@ -141,8 +150,9 @@ figure(figNum); close(figNum);
 
 meshSet = fcn_AnimateCar3D_loadMeshes('2014_Ford_TransitConnect_XLTCargoLWB');
 entry = meshSet.(matlab.lang.makeValidName('2014_Ford_TransitConnect_XLTCargoLWB'));
-assert(isequal(entry.LevelFaces, [1144 572 286 142 70 36 18 5]));
-assert(abs(entry.Size(1) - 4.818) < 0.03 && abs(entry.SizeDiagonal - 5.58) < 0.01);
+expectedLevels = fcn_CarMesh3D_loadDetailLevels('2014_Ford_TransitConnect_XLTCargoLWB', FigNum=-1);
+assert(isequal(entry.LevelFaces, [expectedLevels.Levels.Faces]));
+assert(abs(entry.Size(1) - 4.818) < 0.03 && abs(entry.SizeDiagonal - expectedLevels.SizeDiagonal) < 1e-9);
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
