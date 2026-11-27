@@ -156,6 +156,13 @@ function playerState = fcn_AnimateCar3D_playScene(displayList, meshSet, options)
 %   %   % fcn_CarMesh3D_plotVehicle when they differ from the faults on the
 %   %   % reused handles ({''} clears them) (drafted with Claude)
 
+
+% 2026_11_27 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_AnimateCar3D_playScene
+%   % * Fixed: a vehicle whose lamp kinds have several patches (a column,
+%   %   % as the 2009 Fit's) failed with "Dimensions of arrays being
+%   %   % concatenated are not consistent" when it was first drawn (found
+%   %   % playing the new 'vehicleTest' example)
 % TO-DO:
 %
 % 2026_11_19 by Sean Brennan, sbrennan@psu.edu
@@ -627,7 +634,13 @@ lampPatches = gobjects(0);
 if isfield(handles,'LabelLampPatches') && isstruct(handles.LabelLampPatches)
     lampNames = fieldnames(handles.LabelLampPatches);
     for ith_name = 1:numel(lampNames)
-        lampPatches = [lampPatches, handles.LabelLampPatches.(lampNames{ith_name})]; %#ok<AGROW>
+        % (a kind's patches may be a column, or a cell array: the 2009
+        % Fit's are, which failed here when it was first played)
+        kindPatches = handles.LabelLampPatches.(lampNames{ith_name});
+        if iscell(kindPatches)
+            kindPatches = [kindPatches{:}];
+        end
+        lampPatches = [lampPatches, reshape(kindPatches, 1, [])]; %#ok<AGROW>
     end
 end
 flagTintFace = fcn_INTERNAL_tintableFaces(thisMesh);
