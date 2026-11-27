@@ -9,6 +9,10 @@
 % 2026_11_19 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_AnimateCar3D_fillExampleScenario
 %   % * First write of the code (drafted with Claude)
+%
+% 2026_11_27 by Sean Brennan, sbrennan@psu.edu
+% - In script_test_fcn_AnimateCar3D_fillExampleScenario
+%   % * 'vehicleTest' (the Fit's standard test) and the Vehicle option
 
 % TO-DO:
 %
@@ -89,7 +93,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
 exampleList = fcn_AnimateCar3D_fillExampleScenario();
-assert(isequal({exampleList.Name}, {'laneChange','curvyConstantSpeed','curvyVaryingSpeed','curvyHills','mountainRoad','raceCourse','raceCourseHills','following','passing','pedestrianCrossing','urbanGrid'}));
+assert(isequal({exampleList.Name}, {'laneChange','curvyConstantSpeed','curvyVaryingSpeed','curvyHills','mountainRoad','raceCourse','raceCourseHills','following','passing','pedestrianCrossing','urbanGrid','vehicleTest'}));
 printed = evalc('fcn_AnimateCar3D_fillExampleScenario()');
 assert(contains(printed, 'curvyVaryingSpeed'));
 
@@ -149,6 +153,20 @@ assert(any([gridScenario.Motions{1}.Signals.TurnLeft]) && gridScenario.Motions{2
 raceHills = fcn_AnimateCar3D_fillExampleScenario('raceCourseHills');
 assert(size(raceHills.Motions{1}.Pose,2)==6 && max(raceHills.Motions{1}.Pose(:,3)) - min(raceHills.Motions{1}.Pose(:,3)) > 2);
 assert(strcmp(race.RoadPreset,'raceCourse') && max(raceSpeeds) > 15 && min(raceSpeeds) < 8 && norm(raceMotion.Pose(end,1:2) - raceMotion.Pose(1,1:2)) < 1);
+% (a vehicle's standard test: the Fit by default, every signal in turn,
+% the steering turning both ways; Vehicle sets the ego's mesh)
+vehicleTest = fcn_AnimateCar3D_fillExampleScenario('vehicleTest');
+assert(strcmp(vehicleTest.SceneList(1).MeshID, '2009_Honda_Fit_Sport') && isequal(vehicleTest.MeshIDs, {'2009_Honda_Fit_Sport'}));
+testSignals = vehicleTest.Motions{1}.Signals;
+for signalName = {'LowBeam','HighBeam','TurnLeft','TurnRight','Brake','Backup','Fog','RearFog','EmergencyBrake'}
+    assert(any([testSignals.(signalName{1})]), 'vehicleTest lights %s', signalName{1});
+end
+assert(max(vehicleTest.Motions{1}.SteerAngle(:)) > 0.1 && min(vehicleTest.Motions{1}.SteerAngle(:)) < -0.1);
+assert(vehicleTest.Duration > 40 && size(vehicleTest.Motions{1}.Pose,2) == 6);
+sampleTest = fcn_AnimateCar3D_fillExampleScenario('vehicleTest', Vehicle='sample');
+assert(isequal(sampleTest.MeshIDs, {'sample'}));
+sampleLane = fcn_AnimateCar3D_fillExampleScenario('laneChange', Vehicle='2009_Honda_Fit_Sport');
+assert(strcmp(sampleLane.SceneList(1).MeshID, '2009_Honda_Fit_Sport'));
 nightLane = fcn_AnimateCar3D_fillExampleScenario('laneChange', TimeOfDay='night');
 assert(strcmp(nightLane.TimeOfDay,'night') && strcmp(hills.TimeOfDay,'day'));
 assert(max(abs(motion.BodyRoll)) > 6*deg2rad(4)*1.5/9.81 && max(motion.BodyPitch) > 0 && min(motion.BodyPitch) < 0);   % (exaggerated body motion)

@@ -67,12 +67,26 @@ function scenario = fcn_AnimateCar3D_fillExampleScenario(scenarioName, options)
 %                         car (dark green) drives the main street the
 %                         other way
 %
-% Each vehicle is the CarMesh3D sample car ('sample'), named 'ego'.
+% A VEHICLE'S STANDARD TEST (one vehicle, every motion input in turn):
+%
+%   'vehicleTest'         the two-lane road: CarMesh3D's standard test
+%                         motion (fcn_CarMesh3D_fillTestMotion), about 60
+%                         s: parked, each light signal alone (all 29, the
+%                         motion CSV's columns); the body rolling,
+%                         pitching and heaving, each tire lifted; a 90
+%                         degree left turn and a right turn with the
+%                         steering wheel turning; speeding up, braking
+%                         hard with locked wheels, and backing up. The
+%                         vehicle is the 2009 Honda Fit Sport unless
+%                         Vehicle says another
+%
+% Each vehicle is the CarMesh3D sample car ('sample'), named 'ego',
+% unless Vehicle gives another for the ego.
 %
 % FORMAT:
 %
 %       scenario = fcn_AnimateCar3D_fillExampleScenario(scenarioName,...
-%           (Seed=seed), (TimeOfDay=timeOfDay), (FigNum=figNum))
+%           (Seed=seed), (TimeOfDay=timeOfDay), (Vehicle=vehicleID), (FigNum=figNum))
 %
 %       exampleList = fcn_AnimateCar3D_fillExampleScenario()
 %
@@ -91,6 +105,10 @@ function scenario = fcn_AnimateCar3D_fillExampleScenario(scenarioName, options)
 %      sky, night colors, lit windows, and the vehicles' headlights and
 %      taillights glowing, with pools of light). Every example has one.
 %
+%      Vehicle: the ego's mesh: a CarMesh3D vehicle ID with a finished
+%      mesh, or 'sample'. Default '': the sample car, except in
+%      'vehicleTest' (the 2009 Honda Fit Sport).
+%
 %      FigNum: a figure to draw the scene and the paths from above.
 %      Empty (default) for no figure; -1 for fast mode (no input checks).
 %
@@ -107,7 +125,9 @@ function scenario = fcn_AnimateCar3D_fillExampleScenario(scenarioName, options)
 % DEPENDENCIES:
 %
 %      fcn_AnimateCar3D_fillRoad, fcn_AnimateCar3D_fillPathMotion,
-%      fcn_AnimateCar3D_loadSceneList; for the plot,
+%      fcn_AnimateCar3D_loadSceneList; for 'vehicleTest', CarMesh3D's
+%      fcn_CarMesh3D_fillTestMotion, fcn_CarMesh3D_findVehicleFiles,
+%      fcn_CarMesh3D_loadVehicleSpec and fcn_CarMesh3D_fillVehicleSpec; for the plot,
 %      fcn_AnimateCar3D_fillCenterlineOptions
 %
 % EXAMPLES:
@@ -132,6 +152,13 @@ function scenario = fcn_AnimateCar3D_fillExampleScenario(scenarioName, options)
 % - In fcn_AnimateCar3D_fillExampleScenario
 %   % * Added the several-object examples: following, passing, pedestrianCrossing
 
+% 2026_11_27 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_AnimateCar3D_fillExampleScenario
+%   % * 'vehicleTest': a vehicle (the 2009 Fit by default) driving
+%   %   % CarMesh3D's standard test motion on the two-lane road, every
+%   %   % signal and motion input in turn (step 7B of the plan of
+%   %   % 2026-11-27); new option Vehicle (the ego's mesh, any example)
+
 % TO-DO:
 %
 % 2026_11_19 by Sean Brennan, sbrennan@psu.edu
@@ -150,6 +177,7 @@ arguments
     scenarioName = ''
     options.Seed = 1              % the scene's random seed
     options.TimeOfDay = 'day'     % 'day' or 'night'
+    options.Vehicle = ''          % the ego's mesh: a vehicle ID or 'sample'; '' for the example's own
     options.FigNum = []           % figure to draw the scene; -1 for fast mode
 end
 
@@ -206,7 +234,7 @@ if 0==flag_max_speed
         if ~((ischar(options.TimeOfDay) || isstring(options.TimeOfDay)) && any(strcmpi(char(options.TimeOfDay), {'day','night'})))
             error('TimeOfDay must be ''day'' or ''night''');
         end
-        exampleNames = {'laneChange','curvyConstantSpeed','curvyVaryingSpeed','curvyHills','mountainRoad','raceCourse','raceCourseHills','following','passing','pedestrianCrossing','urbanGrid'};
+        exampleNames = {'laneChange','curvyConstantSpeed','curvyVaryingSpeed','curvyHills','mountainRoad','raceCourse','raceCourseHills','following','passing','pedestrianCrossing','urbanGrid','vehicleTest'};
         if ~(ischar(scenarioName) || isstring(scenarioName)) || (~isempty(char(scenarioName)) && ~any(strcmp(char(scenarioName), exampleNames)))
             error('scenarioName must be one of: %s', strjoin(exampleNames, ', '));
         end
@@ -235,7 +263,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-exampleList = struct('Name',{'laneChange','curvyConstantSpeed','curvyVaryingSpeed','curvyHills','mountainRoad','raceCourse','raceCourseHills','following','passing','pedestrianCrossing','urbanGrid'}, ...
+exampleList = struct('Name',{'laneChange','curvyConstantSpeed','curvyVaryingSpeed','curvyHills','mountainRoad','raceCourse','raceCourseHills','following','passing','pedestrianCrossing','urbanGrid','vehicleTest'}, ...
     'Description',{'One vehicle on the two-lane road: a lane change to the left at a constant 15 m/s', ...
                    'One vehicle on the curvy road, following its lane at a constant 12 m/s', ...
                    'One vehicle on the curvy road, following its lane, slowing for the curves', ...
@@ -246,7 +274,8 @@ exampleList = struct('Name',{'laneChange','curvyConstantSpeed','curvyVaryingSpee
                    'Following: a lead car speeds up and brakes; the ego follows it, 1.5 s behind', ...
                    'Passing: the ego overtakes a slow car through the oncoming lane, signaling', ...
                    'Stopping for a pedestrian: the ego stops at a crosswalk while a pedestrian crosses, then drives on', ...
-                   'Urban grid: straight through one junction, a lane change, a left turn at the next; a car going the other way'});
+                   'Urban grid: straight through one junction, a lane change, a left turn at the next; a car going the other way', ...
+                   'A vehicle''s standard test on the two-lane road: every light signal, the body, steering, wheels'});
 
 %%%% No name: the list
 if isempty(char(scenarioName))
@@ -263,7 +292,14 @@ end
 scenarioName = char(scenarioName);
 
 %%%% The scene, its paths, and the ego's motion
-egoRow = struct('instance','ego', 'role','ego', 'meshID','sample', 'color',[0.10 0.35 0.85]);
+egoMesh = char(options.Vehicle);
+if isempty(egoMesh)
+    egoMesh = 'sample';
+    if strcmp(char(scenarioName), 'vehicleTest')
+        egoMesh = '2009_Honda_Fit_Sport';
+    end
+end
+egoRow = struct('instance','ego', 'role','ego', 'meshID',egoMesh, 'color',[0.10 0.35 0.85]);
 switch scenarioName
     case 'laneChange'
         roadPreset = 'twoLane';
@@ -410,8 +446,34 @@ switch scenarioName
         otherMotion = fcn_AnimateCar3D_fillPathMotion(westward.XY(keepRows,:), Speed=11, Instance='other', FigNum=-1);
         extraRows = struct('instance','other', 'role','traffic', 'meshID','sample', 'color',[0.10 0.40 0.25]);
         extraMotions = {otherMotion};
+    case 'vehicleTest'
+        % (CarMesh3D's standard test motion, for this vehicle's size,
+        % started at the right lane's beginning, heading along it)
+        roadPreset = 'twoLane';
+        [road, centerlineOptions] = fcn_AnimateCar3D_fillRoad(Preset=roadPreset, Seed=options.Seed, FigNum=-1);
+        if strcmpi(egoMesh, 'sample')
+            vehicleSpec = fcn_CarMesh3D_fillVehicleSpec(Preset='genericSedan', FigNum=-1);
+        else
+            vehicleFiles = fcn_CarMesh3D_findVehicleFiles(egoMesh, FigNum=-1);
+            vehicleSpec = fcn_CarMesh3D_loadVehicleSpec(vehicleFiles.ParametersFile, FigNum=-1);
+        end
+        testMotion = fcn_CarMesh3D_fillTestMotion(vehicleSpec, SampleTime=1/12, FigNum=-1);
+        laneXY = centerlineOptions{1}.XY;
+        startXY = laneXY(1,:);
+        startYaw = atan2(laneXY(2,2) - laneXY(1,2), laneXY(2,1) - laneXY(1,1));
+        rotation = [cos(startYaw) -sin(startYaw); sin(startYaw) cos(startYaw)];
+        pose = testMotion.Pose;
+        if size(pose,2) == 3
+            pose = [pose(:,1:2) zeros(size(pose,1),3) pose(:,3)];
+        end
+        pose(:,1:2) = (rotation*pose(:,1:2)')' + startXY;
+        pose(:,6) = pose(:,6) + startYaw;
+        egoMotion = struct('Instance','ego', 'Time',testMotion.Time(:), 'Pose',pose, 'WheelSpin',testMotion.WheelSpin, ...
+            'SteerAngle',testMotion.SteerAngle, 'WheelLift',testMotion.WheelLift, 'BodyRoll',testMotion.BodyRoll, ...
+            'BodyPitch',testMotion.BodyPitch, 'BodyHeave',testMotion.BodyHeave, 'Signals',testMotion.Signals, ...
+            'Speed',[], 'Distance',[]);
     otherwise
-        error('Unknown example ''%s''; the examples are: %s', scenarioName, strjoin({'laneChange','curvyConstantSpeed','curvyVaryingSpeed','curvyHills','mountainRoad','raceCourse','raceCourseHills','following','passing','pedestrianCrossing','urbanGrid'}, ', '));
+        error('Unknown example ''%s''; the examples are: %s', scenarioName, strjoin({'laneChange','curvyConstantSpeed','curvyVaryingSpeed','curvyHills','mountainRoad','raceCourse','raceCourseHills','following','passing','pedestrianCrossing','urbanGrid','vehicleTest'}, ', '));
 end
 egoMotion = rmfield(egoMotion, {'Speed','Distance'});
 if ~exist('extraRows', 'var')
@@ -426,7 +488,7 @@ startTimes = cellfun(@(m) m.Time(1), allMotions); endTimes = cellfun(@(m) m.Time
 description = exampleList(strcmp({exampleList.Name}, scenarioName)).Description;
 scenario = struct('Name',scenarioName, 'Description',description, 'RoadPreset',roadPreset, 'Seed',options.Seed, ...
     'Road',road, 'CenterlineOptions',{centerlineOptions}, 'SceneList',fcn_AnimateCar3D_loadSceneList([egoRow, extraRows], FigNum=-1), ...
-    'Motions',{allMotions}, 'Duration',max(endTimes) - min(startTimes), 'MeshIDs',{unique([{'sample'}, {extraRows.meshID}])}, ...
+    'Motions',{allMotions}, 'Duration',max(endTimes) - min(startTimes), 'MeshIDs',{unique([{egoMesh}, {extraRows.meshID}])}, ...
     'CameraPitch',fcn_INTERNAL_cameraPitch(scenarioName), 'TimeOfDay',lower(char(options.TimeOfDay)));
 
 %% Plot the results (for debugging)?
