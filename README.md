@@ -26,7 +26,7 @@ AnimateCar3D builds on [CarMesh3D](https://github.com/ivsg-psu/VehicleSimulation
 
 ### Start with the examples
 
-`script_examples_AnimateCar3D.m` has the simplest examples first, each one call to fill a scenario and one call to play it:
+`DemoScripts/script_demo_AnimateCar3D_examples.m` (demo 1 in the menu) has the simplest examples first, each one call to fill a scenario and one call to play it:
 
 ```matlab
 scenario = fcn_AnimateCar3D_fillExampleScenario('laneChange');   % a scene, its centerline options, and the motions
@@ -56,18 +56,27 @@ fcn_AnimateCar3D_playScenario(scenario);                          % the whole an
 
 1. Put this folder somewhere whose path has **no minus signs**.
 2. Open MATLAB (written for R2025b) and run `script_demo_AnimateCar3D.m` from this folder.
-3. The first run, while online, installs its dependencies (DebugTools and CarMesh3D) into the `Utilities` folder, which git ignores.
+3. The first run, while online, installs its dependencies (DebugTools and CarMesh3D) into the `Utilities` folder, which git ignores, and checks that the installed CarMesh3D provides what AnimateCar3D uses ([the contract](#checking-carmesh3d-the-contract)).
+4. A menu of the demos opens in the Command Window: type a demo's number and press Enter. Each demo is one script in `DemoScripts/`; after it runs, the menu prints the one command that runs it on its own.
 
-### Which copy of CarMesh3D is used
+| Menu | Demo script (`DemoScripts/`) | What it shows |
+|---|---|---|
+| 1 | `script_demo_AnimateCar3D_examples` | The 13 examples below, one call each |
+| 2 | `script_demo_AnimateCar3D_branching` | The vehicle meshes and their detail levels; one vehicle splitting into ten decision branches |
+| 3 | `script_demo_AnimateCar3D_confederate` | A confederate with branches, and the ego's responses ([The demos](#the-demos)) |
+| 4 | `script_demo_AnimateCar3D_denseTraffic` | 300 vehicles from one traffic file, with a panning camera |
+| 5 | `script_demo_AnimateCar3D_liveFolder` | Live data from a watched folder, with the display criteria changed while running |
+| 6 | `script_demo_AnimateCar3D_pedestriansGate` | Pedestrians at a crosswalk, and a parking gate that rises |
+| 7 | `script_demo_AnimateCar3D_pathLines` | Path lines: the defaults, and some options |
+| 8 | `script_demo_AnimateCar3D_frameRate` | How fast the player draws dense traffic ([Frame rate](#frame-rate)) |
 
-Exactly one copy of CarMesh3D is kept on the MATLAB path; the demo script removes any others. If two copies were on the path, MATLAB would silently use whichever came first, and a test could pass against the wrong version.
+The demos do not save their GIFs or results unless asked: each script has a `flagSaveGifs` (or `flagSaveResults`) setting at its top, off by default, so running a demo never rewrites the pictures in this README.
 
-| Setting in `script_demo_AnimateCar3D.m` | CarMesh3D used |
-|---|---|
-| `flagUseWorkingCarMesh3D = 0` (default) | The newest release installed in `Utilities` (`Utilities/CarMesh3D_<date>`) |
-| `flagUseWorkingCarMesh3D = 1` | A working copy, for developing both libraries together: `workingCarMesh3DFolder` if set, otherwise the folder in the environment variable `ANIMATECAR3D_CARMESH3D_PATH`, otherwise a `CarMesh3D` folder next to this one |
+### Dependencies
 
-Setting `ANIMATECAR3D_CARMESH3D_PATH` (for example `setenv('ANIMATECAR3D_CARMESH3D_PATH','C:\...\CarMesh3D')`) turns the working copy on without editing the script. The script prints which copy it uses, and stores its folder in the environment variable `MATLABFLAG_ANIMATECAR3D_CARMESH3D_ROOT`.
+`dependencies.json`, at the repo root, lists the libraries this repo needs directly: CarMesh3D. DebugTools is always installed first and is not listed. Each library lists its own dependencies, which are installed too. `script_demo_AnimateCar3D.m` installs the newest GitHub release of each into `Utilities` (offline, it uses the newest release already installed), then takes off the MATLAB path, for this session only, any other copies of these libraries, so MATLAB cannot silently use the wrong one.
+
+CarMesh3D is installed like any other library: to use a newer CarMesh3D, it must first be released on GitHub.
 
 ### Checking CarMesh3D (the contract)
 
@@ -133,7 +142,7 @@ A middle or far object's `Level` is an index into its mesh's levels (the selecto
 
 ### Frame rate
 
-`script_AnimateCar3D_frameRateTest.m` times the player with synthetic traffic on 19 lanes around an ego vehicle (a 200 m window that moves with the ego, so the density stays the same), seen from a camera 38 m behind and 34 m above it, in a 960 x 540 figure. Traffic keeps to the right: lanes to the right of the ego's direction drive "up" the screen (+x), lanes to the left drive down; the ego drives in the first lane to the right, which is otherwise empty. A stand-in for the selector applies its rule (sizes on screen): up to 10 vehicles larger than 105 px are near, up to 40 larger than 37 px middle, and the rest far, each at the level made for its size (far vehicles larger than 37 px, merged only because the middle count is full, at the level made for 37 px). Each step's time is split into the player's update and MATLAB's drawing (`drawnow`). Three kinds of runs:
+`DemoScripts/script_demo_AnimateCar3D_frameRate.m` (demo 8; `flagSaveResults = true` saves the results file and plots) times the player with synthetic traffic on 19 lanes around an ego vehicle (a 200 m window that moves with the ego, so the density stays the same), seen from a camera 38 m behind and 34 m above it, in a 960 x 540 figure. Traffic keeps to the right: lanes to the right of the ego's direction drive "up" the screen (+x), lanes to the left drive down; the ego drives in the first lane to the right, which is otherwise empty. A stand-in for the selector applies its rule (sizes on screen): up to 10 vehicles larger than 105 px are near, up to 40 larger than 37 px middle, and the rest far, each at the level made for its size (far vehicles larger than 37 px, merged only because the middle count is full, at the level made for 37 px). Each step's time is split into the player's update and MATLAB's drawing (`drawnow`). Three kinds of runs:
 
 - **all near:** every vehicle with its full mesh (no tiers);
 - **levels:** tiers and detail levels by size on screen, as above;
@@ -289,8 +298,8 @@ The selector returns its state for the next step: each drawn object's tier and l
 
 ### The demos
 
-- **A confederate with branches, and the ego's responses** (`script_demo_AnimateCar3D.m`, step 5): a van comes up a side street. At 2.5 s it splits into three maneuvers: it stops, it crosses the road, or it turns right onto the road ahead of the ego. At 3 s the ego splits into three responses, each linked by `respondsTo` to the maneuver it answers: carry on, brake hard, or slow and change lanes. Each maneuver and its response share a color, and brake lights come on when slowing; each branch's trail is drawn in its color from the split point (path lines, the default). The motions are given in memory, and the cube grid is the static scene.
-- **Dense traffic from one file, with a panning camera** (step 6): 300 vehicles on a four-lane road from `Data/traffic_fourLaneRoad.csv`. Every fourth vehicle is a van, about one in eight is a truck drawn as a 12 m box, and cars come in six colors. The camera pans at 6 m/s while the ego drives at 13 m/s, so the ego enters the view and then leaves it. Only what the camera sees is drawn, with detail set by distance from the camera.
+- **A confederate with branches, and the ego's responses** (`script_demo_AnimateCar3D_confederate`, step 5): a van comes up a side street. At 2.5 s it splits into three maneuvers: it stops, it crosses the road, or it turns right onto the road ahead of the ego. At 3 s the ego splits into three responses, each linked by `respondsTo` to the maneuver it answers: carry on, brake hard, or slow and change lanes. Each maneuver and its response share a color, and brake lights come on when slowing; each branch's trail is drawn in its color from the split point (path lines, the default). The motions are given in memory, and the cube grid is the static scene.
+- **Dense traffic from one file, with a panning camera** (`script_demo_AnimateCar3D_denseTraffic`, step 6): 300 vehicles on a four-lane road from `Data/traffic_fourLaneRoad.csv`. Every fourth vehicle is a van, about one in eight is a truck drawn as a 12 m box, and cars come in six colors. The camera pans at 6 m/s while the ego drives at 13 m/s, so the ego enters the view and then leaves it. Only what the camera sees is drawn, with detail set by distance from the camera.
 
 ## Live use (step 3)
 
@@ -542,8 +551,9 @@ Where a road leads on to another junction (the urban grid), the paths go on thro
 
 | Folder | Contents |
 |---|---|
-| (root) | `script_demo_AnimateCar3D.m` (the main demo), `script_AnimateCar3D_frameRateTest.m`, this README |
-| `Functions` | Functions `fcn_AnimateCar3D_<name>.m`, each tested by `script_test_fcn_AnimateCar3D_<name>.m`; scripts that demonstrate the code more generally are named `script_AnimateCar3D_<name>.m` |
+| (root) | `script_demo_AnimateCar3D.m` (the main demo: installs, then opens the demo menu), `dependencies.json` (the libraries this repo needs), this README |
+| `Functions` | Functions `fcn_AnimateCar3D_<name>.m`, each tested by `script_test_fcn_AnimateCar3D_<name>.m` |
+| `DemoScripts` | The demos the main demo's menu runs, `script_demo_AnimateCar3D_<topic>.m`, one per menu line (see [Getting started](#getting-started)) |
 | `Data` | Inputs for the demos: `staticScene_cubeGrid.csv` (static scene), `traffic_fourLaneRoad.csv` (traffic file); and `frameRate_results.csv`. (The live demo writes its watched folder in the system's temporary folder and deletes it afterwards.) |
 | `Images` | Images and animations for this README: one GIF per demo step (`branching_tenChoices`, `confederate_branchesAndResponses`, `traffic_cameraPan`, `live_watchedFolder`, `pedestrians_crosswalkGate`), the frame-rate plots, `simpleShapes.png`, and the pictures for the detail-level design (`vehicleTiers`, `detailLevels_fourTiers`, `tintByPart`; the mesh-making pictures are in CarMesh3D's `Images/detailLevels`) |
 | `Installer` | The DebugTools installer used by the demo script |

@@ -1,12 +1,14 @@
-% script_examples_AnimateCar3D.m
+%% script_demo_AnimateCar3D_examples
 % The simplest AnimateCar3D examples first: each is one call to fill a
 % scenario (a scene, its centerline options, and the objects' motions)
-% and one call to play it. Start here; script_demo_AnimateCar3D.m shows
-% the parts underneath (the catalog, the selector, the player, live
-% data, detail levels, and path lines).
+% and one call to play it. Start here; the other demos in the menu of
+% script_demo_AnimateCar3D show the parts underneath (the catalog, the
+% selector, the player, live data, detail levels, and path lines).
 %
-% Run script_demo_AnimateCar3D.m once first (its first steps install
-% CarMesh3D and put it on the path).
+% How to run: first run script_demo_AnimateCar3D from the repo root (it
+% installs CarMesh3D and puts this repo's folders on the path), then
+% either choose this demo from its menu, or type:
+%       script_demo_AnimateCar3D_examples
 %
 % To list the examples:
 %       fcn_AnimateCar3D_fillExampleScenario()
@@ -21,6 +23,8 @@
 % This script was written on 2026_11_20 by S. Brennan (drafted with
 % Claude)
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: demo script v1.0 (2026-12-06)
 
 % REVISION HISTORY:
 %
@@ -36,6 +40,13 @@
 %   %   version: TimeOfDay='night')
 %   % * Added example 7: one lap of the race course
 %   % * Added example 8: the race course with hills and banked curves
+%
+% 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Moved from the repo root (script_examples_AnimateCar3D.m) to
+%   % DemoScripts/script_demo_AnimateCar3D_examples.m, for the demo menu
+%   % (template v1.4 migration, W001). What it draws is unchanged. GIFs
+%   % are found from the repo root, not the current folder; GIF saving is
+%   % off by default (flagSaveGifs)
 
 % TO-DO:
 %
@@ -44,8 +55,18 @@
 %   % * Examples with several objects: passing, following, stopping for
 %   %   a pedestrian at a crosswalk
 
-% Save each example's animation as a GIF in the Images folder? (1 = yes)
-flagSaveGifs = 1;
+%% Settings for this demo
+% Save each example's animation as a GIF in the Images folder? (true
+% rewrites the README's committed GIFs)
+flagSaveGifs = false;
+
+%% Check that this repo is set up
+if ~exist('fcn_AnimateCar3D_playScenario','file') || ~exist('fcn_CarMesh3D_plotVehicle','file')
+    error('Run script_demo_AnimateCar3D first, from the repo root: it installs CarMesh3D and puts this repo''s folders on the path.');
+end
+repoRoot = fileparts(fileparts(mfilename('fullpath')));   % this script is in <repo>/DemoScripts
+
+%% The list of examples
 fcn_AnimateCar3D_fillExampleScenario();
 
 
@@ -57,7 +78,7 @@ fcn_AnimateCar3D_fillExampleScenario();
 scenario = fcn_AnimateCar3D_fillExampleScenario('laneChange');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example1_laneChange.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example1_laneChange.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, GifFile=gifFile, FigNum=1);
 
@@ -68,7 +89,7 @@ fcn_AnimateCar3D_playScenario(scenario, GifFile=gifFile, FigNum=1);
 scenario = fcn_AnimateCar3D_fillExampleScenario('curvyConstantSpeed');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example2_curvyConstantSpeed.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example2_curvyConstantSpeed.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, GifFile=gifFile, FigNum=2);
 
@@ -80,7 +101,7 @@ fcn_AnimateCar3D_playScenario(scenario, GifFile=gifFile, FigNum=2);
 scenario = fcn_AnimateCar3D_fillExampleScenario('curvyVaryingSpeed');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example3_curvyVaryingSpeed.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example3_curvyVaryingSpeed.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, GifFile=gifFile, FigNum=3);
 
@@ -95,7 +116,7 @@ fcn_AnimateCar3D_playScenario(scenario, GifFile=gifFile, FigNum=3);
 scenario = fcn_AnimateCar3D_fillExampleScenario('curvyHills');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example4_curvyHills.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example4_curvyHills.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, GifFile=gifFile, FigNum=4);
 
@@ -111,7 +132,7 @@ fcn_AnimateCar3D_playScenario(scenario, GifFile=gifFile, FigNum=4);
 scenario = fcn_AnimateCar3D_fillExampleScenario('mountainRoad');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example5_mountainRoad.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example5_mountainRoad.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.5, GifDelay=0.1, GifFile=gifFile, FigNum=5);
 
@@ -127,7 +148,7 @@ fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.5, GifDelay=0.1, GifFile=gifF
 scenario = fcn_AnimateCar3D_fillExampleScenario('curvyVaryingSpeed', TimeOfDay='night');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example6_curvyVaryingSpeedNight.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example6_curvyVaryingSpeedNight.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, GifFile=gifFile, FigNum=6);
 
@@ -142,7 +163,7 @@ fcn_AnimateCar3D_playScenario(scenario, GifFile=gifFile, FigNum=6);
 scenario = fcn_AnimateCar3D_fillExampleScenario('raceCourse');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example7_raceCourse.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example7_raceCourse.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.5, GifDelay=0.1, GifFile=gifFile, FigNum=7);
 
@@ -156,7 +177,7 @@ fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.5, GifDelay=0.1, GifFile=gifF
 scenario = fcn_AnimateCar3D_fillExampleScenario('raceCourseHills');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example8_raceCourseHills.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example8_raceCourseHills.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.5, GifDelay=0.1, GifFile=gifFile, FigNum=8);
 
@@ -168,7 +189,7 @@ fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.5, GifDelay=0.1, GifFile=gifF
 scenario = fcn_AnimateCar3D_fillExampleScenario('following');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example9_following.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example9_following.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.25, GifDelay=0.1, GifFile=gifFile, FigNum=9);
 
@@ -180,7 +201,7 @@ fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.25, GifDelay=0.1, GifFile=gif
 scenario = fcn_AnimateCar3D_fillExampleScenario('passing');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example10_passing.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example10_passing.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.25, GifDelay=0.1, GifFile=gifFile, FigNum=10);
 
@@ -192,7 +213,7 @@ fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.25, GifDelay=0.1, GifFile=gif
 scenario = fcn_AnimateCar3D_fillExampleScenario('pedestrianCrossing');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example11_pedestrianCrossing.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example11_pedestrianCrossing.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.25, GifDelay=0.1, GifFile=gifFile, FigNum=11);
 
@@ -206,7 +227,7 @@ fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.25, GifDelay=0.1, GifFile=gif
 scenario = fcn_AnimateCar3D_fillExampleScenario('urbanGrid');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example12_urbanGrid.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example12_urbanGrid.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.25, GifDelay=0.1, GifFile=gifFile, FigNum=12);
 
@@ -221,6 +242,6 @@ fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.25, GifDelay=0.1, GifFile=gif
 scenario = fcn_AnimateCar3D_fillExampleScenario('curvyHills');
 gifFile = '';
 if flagSaveGifs
-    gifFile = fullfile(pwd, 'Images', 'example13_swingingCamera.gif');
+    gifFile = fullfile(repoRoot, 'Images', 'example13_swingingCamera.gif');
 end
 fcn_AnimateCar3D_playScenario(scenario, TimeStep=0.25, GifDelay=0.1, CameraSwing=[-10 -170], CameraPitch='road', GifFile=gifFile, FigNum=13);
