@@ -7,15 +7,12 @@
 
 **This file and `Documents/Claude/` are this project's rules and record.** Nothing else holds project rules (no copies in a Claude app project, no stray how-we-work files). If another document disagrees with this one, say so to the user.
 
-## Never open   <!-- KIT-D042. Files and folders Claude must never read, search, copy or check, even when asked indirectly. Each line here ALSO gets deny rules in .claude/settings.json, so Claude Code enforces it: "Read(/<path>)", "Edit(/<path>)" and "Bash(*<distinctive part of the name>*)" (a single leading / means "from the repo root"; use /<folder>/** for a whole folder). Never "//C:/...": with the colon it matches nothing (sandbox test 2026-12-07). The Read rule stops Claude's file tools and cat; only the Bash rule stops Windows type and Get-Content; the rule in the global CLAUDE.md covers everything else (scripts, MATLAB, wildcard names). Delete this section only if the repo has no such files. -->
-- <path from the repo root>: <why, in a few words: e.g. access codes; student data>
-
 ## Git
 - **Git mode: branch mode**   <!-- "branch mode" (default: Claude commits and pushes only claude/… branches; the repo owner merges into main) or "owner commits" (opt-out: Claude never commits). The two modes differ in .claude/settings.json. To switch modes, the repo owner runs the kit's update_repo_kit.ps1 -GitMode branch (or owner): it changes this line and the settings together, keeping the repo's own rules. Details: skill git-workflow. -->
-- File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand: <where>; Claude reminds them after major data changes and weekly.
+- File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up to the IVSG OneDrive account at `//IVSG/GitHubMirror/VehicleSimulations/VehiclePlotting/AnimateCar3D`, by hand (smaller folders) or with rclone (D006); Claude reminds them after major data changes and weekly.
 
 ## Purpose
-<2–3 sentences: what this repo does, for whom.>
+Fast 3D animation in plain MATLAB (no extra toolboxes or simulators) of scenes with many objects: decision branches, surrounding traffic, pedestrians and moving items. It builds on CarMesh3D (one vehicle's mesh and plotting) and adds the many-object parts: scene list, object catalog, selector, scene player, detail levels, path lines, roads and live data. For IVSG researchers making scenario animations and GIFs. People's docs: `README.md`.
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).
@@ -24,26 +21,35 @@
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-- <how to run the demo>
-- <how to run the full test suite>
-- <any rebuild / batch command>
+- Demo: run `script_demo_AnimateCar3D.m` from the repo root (installs DebugTools and CarMesh3D into `Utilities/`, runs the CarMesh3D contract check, then opens the demo menu; skipped under `matlab -batch` unless `MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES` scripts the answers, e.g. `'3|q'`).
+- Each demo on its own, after the main demo has run once: `script_demo_AnimateCar3D_<topic>` (in `DemoScripts/`; the list is `demoList` in the main demo). Examples: `script_demo_AnimateCar3D_examples`; frame-rate test: `script_demo_AnimateCar3D_frameRate`.
+- Full test suite: `fcn_DebugTools_testRepoForRelease('_AnimateCar3D_')` (from DebugTools in `Utilities/`; runs every test script plus release checks; D002).
+- CarMesh3D contract check: `fcn_AnimateCar3D_checkCarMesh3D(FigNum=1)`; run after installing a new CarMesh3D release.
 
 ## Layout (only what differs from the profile's standard)
-- <folder>: <what's in it>
+- `Installer/`: the DebugTools installer the demo script uses.
+- `Utilities/`: installed dependencies (`DebugTools_<date>`, `CarMesh3D_<date>`), git-ignored.
+- `DemoScripts/`: the demos the main demo's menu runs (template v1.4); their GIFs and results are saved only when the flag at each script's top is set.
+- `dependencies.json`: direct dependencies (CarMesh3D).
 
 ## Single sources ("one list in one place")
-- <what list>: <the one function or file that holds it, and its EDIT HERE block>   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
+- What AnimateCar3D uses from CarMesh3D (functions, options, fields, motion columns): `fcn_INTERNAL_defaultContract` inside `Functions/fcn_AnimateCar3D_checkCarMesh3D.m`. When AnimateCar3D starts using a new CarMesh3D function, option or field, add it there.
 
 ## Conventions for this repo
-- Units and coordinates: <e.g. meters; x forward, y left, z up>
-- <anything else that differs from the global rules>
+- Units: meters, seconds, m/s (E: from README examples); angles: radians (D005). All positions in one global frame.
+- CarMesh3D is an ordinary installed dependency: its newest GitHub release, never a working copy (D009). A CarMesh3D change AnimateCar3D needs goes to CarMesh3D as a change request, then a release.
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- <repo>: <how this one depends on it>
+- CarMesh3D (VehicleSimulations_VehiclePlotting_CarMesh3D): meshes, plotting, motion CSV format; used through a release in `Utilities/`. Changes wanted there: README "Changes wanted in CarMesh3D".
+- DebugTools: installer, utilities and the test-suite runner.
 
 ## Glossary
-- <term>: <meaning in this project>
+- ego / traffic / confederate / pedestrian / movingItem / static: object roles.
+- branch: an alternative motion that splits from its parent (`branchOf`, `splitTime`); `respondsTo` links an ego branch to a confederate branch.
+- display list: the selector's output, the scene player's only input.
+- tier (near / middle / far) and level: how much detail an object is drawn with, set by its size on screen.
 
 ## Gotchas
-- <one line each, with its L- or D-ID>
+- The repo's path must contain no minus signs (README, Getting started).
+- `fcn_DebugTools_testRepoForRelease` expects one `.m` file in the root: keep further demos in `DemoScripts/` (D002, W001).

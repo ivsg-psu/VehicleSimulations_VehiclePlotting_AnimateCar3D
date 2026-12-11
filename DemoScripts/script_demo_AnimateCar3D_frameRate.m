@@ -1,4 +1,4 @@
-% script_AnimateCar3D_frameRateTest.m
+%% script_demo_AnimateCar3D_frameRate
 % How fast can fcn_AnimateCar3D_playScene draw dense traffic?
 %
 % Synthetic traffic drives on 19 lanes around an ego vehicle (about half the
@@ -23,9 +23,9 @@
 %
 % For each run, the time per step is split into the player's update
 % (fcn_AnimateCar3D_playScene) and MATLAB's drawing (drawnow). Results
-% are printed, saved to Data/frameRate_results.csv, and plotted in
-% Images/frameRate.png. The numbers depend on the computer and its
-% graphics card.
+% are printed and plotted; with flagSaveResults they are also saved to
+% Data/frameRate_results.csv and Images/frameRate.png (the README's
+% copies). The numbers depend on the computer and its graphics card.
 %
 % New graphics: the player makes a vehicle's graphics the first time a
 % mesh is needed at a tier and level with no free graphics to reuse (for
@@ -36,11 +36,16 @@
 % Then a demonstration: 1000 vehicles with detail levels, saved as
 % Images/denseTraffic_1000vehicles.gif (flagSaveGif).
 %
-% Run script_demo_AnimateCar3D first, so that the paths are set.
+% How to run: first run script_demo_AnimateCar3D from the repo root (it
+% installs CarMesh3D and puts this repo's folders on the path), then
+% either choose this demo from its menu, or type:
+%       script_demo_AnimateCar3D_frameRate
 %
 % This script was written on 2026_11_19 by S. Brennan (drafted with
 % Claude)
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: demo script v1.0 (2026-12-06)
 
 % REVISION HISTORY:
 %
@@ -56,6 +61,15 @@
 %   % * Right-hand traffic (lanes with y < 0 drive toward +x); the ego on
 %   %   % the first lane to the right; timing of steps that make new
 %   %   % graphics; the 1000-vehicle demonstration GIF
+%
+% 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Moved from the repo root (script_AnimateCar3D_frameRateTest.m) to
+%   % DemoScripts/script_demo_AnimateCar3D_frameRate.m, for the demo menu
+%   % (template v1.4 migration, W001). The timing runs are unchanged.
+%   % Files are found from the repo root, not the current folder. The
+%   % results file and pictures are saved only with flagSaveResults, and
+%   % the 1000-vehicle demonstration GIF only with flagSaveGif; both are
+%   % off by default, so a menu run does not rewrite committed files
 
 % TO-DO:
 %
@@ -69,6 +83,7 @@
 if isempty(which('fcn_AnimateCar3D_playScene')) || isempty(which('fcn_CarMesh3D_plotVehicle'))
     error('Run script_demo_AnimateCar3D first, so that AnimateCar3D and CarMesh3D are on the path.');
 end
+repoRoot = fileparts(fileparts(mfilename('fullpath')));   % this script is in <repo>/DemoScripts
 
 % The runs: {name, number of vehicles, NearMax, MiddleMax}
 runList = {
@@ -89,7 +104,8 @@ warmupSteps = 10;       % steps not timed (graphics being created)
 timedSteps = 40;        % steps timed
 sampleTime = 0.05;      % s per step
 figureSize = [960 540]; % pixels
-flagSaveGif = 1;       % 1 to save the 1000-vehicle demonstration GIF
+flagSaveGif = false;    % true to run and save the 1000-vehicle demonstration GIF
+flagSaveResults = false; % true to save the results file and pictures (the README's copies)
 egoY = -1.8;            % the ego's lane: the first to the right
 
 % Vehicles: the ego and the traffic use the reference vehicles
@@ -173,8 +189,10 @@ for ith_run = 1:Nruns
         title(axesHandle, sprintf('%d vehicles: %.0f near, %.0f middle, %.0f far (merged, %.0f faces)', Nvehicles, ...
             results.MeanNear(ith_run), results.MeanMiddle(ith_run), results.MeanFar(ith_run), results.MergedFaces(ith_run)));
         drawnow;
-        snapshot = getframe(figureHandle);
-        imwrite(snapshot.cdata, fullfile(pwd,'Images','frameRate_denseTraffic.png'));
+        if flagSaveResults
+            snapshot = getframe(figureHandle);
+            imwrite(snapshot.cdata, fullfile(repoRoot,'Images','frameRate_denseTraffic.png'));
+        end
     end
     fcn_AnimateCar3D_playScene([], meshSet, PlayerState=playerState, Action='clear');
 end
@@ -184,7 +202,9 @@ results.StepsPerSecond = 1000./results.TotalMs;
 
 %% Report
 disp(results);
-writetable(results, fullfile(pwd,'Data','frameRate_results.csv'));
+if flagSaveResults
+    writetable(results, fullfile(repoRoot,'Data','frameRate_results.csv'));
+end
 
 figure(2);
 clf;
@@ -208,8 +228,10 @@ title(sprintf('fcn\\_AnimateCar3D\\_playScene frame rate (%s)', version('-releas
 grid on;
 box on;
 drawnow;
-snapshot = getframe(gcf);
-imwrite(snapshot.cdata, fullfile(pwd,'Images','frameRate.png'));
+if flagSaveResults
+    snapshot = getframe(gcf);
+    imwrite(snapshot.cdata, fullfile(repoRoot,'Images','frameRate.png'));
+end
 
 
 %% A demonstration: 1000 vehicles, with detail levels
@@ -218,7 +240,7 @@ imwrite(snapshot.cdata, fullfile(pwd,'Images','frameRate.png'));
 % their colors). The caption shows the tiers and the time per step.
 if flagSaveGif
     Nvehicles = 1000;
-    gifFile = fullfile(pwd,'Images','denseTraffic_1000vehicles.gif');
+    gifFile = fullfile(repoRoot,'Images','denseTraffic_1000vehicles.gif');
     close all;
     figureHandle = figure(1);
     set(figureHandle, 'Position', [50 50 figureSize], 'Color', 'w');
