@@ -29,6 +29,10 @@
 %   % loads its own meshes and car colors (before, from step 6); files
 %   % are found from the repo root, not the current folder; GIF saving
 %   % is off by default (flagSaveGifs)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The cars are the demo car from fcn_AnimateCar3D_fillDemoMeshIDs (the
+%   % 2009 Honda Fit Sport) instead of the 2013 Prius (W016, D018)
 
 % TO-DO:
 %
@@ -41,6 +45,11 @@
 % Save the animation as a GIF in the Images folder? (true rewrites the
 % README's committed GIF)
 flagSaveGifs = false;
+% (a script that remakes all the README's GIFs turns saving on by setting
+% the environment variable MATLABFLAG_ANIMATECAR3D_SAVE_GIFS to '1')
+if strcmp(getenv('MATLABFLAG_ANIMATECAR3D_SAVE_GIFS'), '1')
+    flagSaveGifs = true;
+end
 
 %% Check that this repo is set up
 if ~exist('fcn_AnimateCar3D_playScene','file') || ~exist('fcn_CarMesh3D_plotVehicle','file')
@@ -49,10 +58,11 @@ end
 repoRoot = fileparts(fileparts(mfilename('fullpath')));   % this script is in <repo>/DemoScripts
 
 %% The vehicle meshes, with their detail levels, and the traffic's colors
-priusID = '2013_Toyota_Prius_Four';
-vanID = '2014_Ford_TransitConnect_XLTCargoLWB';
-meshSet = fcn_AnimateCar3D_loadMeshes({priusID, vanID, 'box'}, FigNum=-1);
-priusSpec = meshSet.(matlab.lang.makeValidName(priusID)).Full.VehicleSpec;
+demoMeshIDs = fcn_AnimateCar3D_fillDemoMeshIDs();   % the demo car (the Fit) and van
+carID = demoMeshIDs.Car;
+vanID = demoMeshIDs.Van;
+meshSet = fcn_AnimateCar3D_loadMeshes({carID, vanID, 'box'}, FigNum=-1);
+carSpec = meshSet.(matlab.lang.makeValidName(carID)).Full.VehicleSpec;
 carColors = [0.92 0.92 0.92; 0.70 0.71 0.74; 0.12 0.12 0.14; 0.75 0.12 0.10; 0.18 0.30 0.60; 0.45 0.47 0.50];
 
 
@@ -82,9 +92,9 @@ mkdir(liveFolder);
 % the drawn region, by its distance from the camera.
 dt = 0.1;
 liveDuration = 22;
-egoLive = fcn_INTERNAL_integrateMotion('ego', (0:dt:liveDuration)', [0 -1.8 0], 0, @(t) 12+0*t, @(t) 0*t, priusSpec);
+egoLive = fcn_INTERNAL_integrateMotion('ego', (0:dt:liveDuration)', [0 -1.8 0], 0, @(t) 12+0*t, @(t) 0*t, carSpec);
 randomStream = RandStream('mt19937ar', 'Seed', 7);
-liveRows = struct('instance','ego', 'role','ego', 'meshID',priusID, 'color',[0.05 0.2 0.6], 'timeOffset',0);
+liveRows = struct('instance','ego', 'role','ego', 'meshID',carID, 'color',[0.05 0.2 0.6], 'timeOffset',0);
 liveMotions = egoLive;
 for ith_car = 1:22
     flagOncoming = mod(ith_car,2)==1;
@@ -103,7 +113,7 @@ for ith_car = 1:22
     if mod(ith_car,4)==0
         carMesh = vanID;
     else
-        carMesh = priusID;
+        carMesh = carID;
     end
     liveRows(end+1) = struct('instance',carName, 'role','traffic', 'meshID',carMesh, ...
         'color',carColors(mod(5*ith_car, size(carColors,1))+1,:), 'timeOffset',startTime); %#ok<SAGROW>
@@ -165,7 +175,7 @@ for ith_step = 1:numel(writerTimes)
     % One step: check the folder every 0.5 s of scene time (a live run
     % would use CheckInterval, in clock time), show 1 s behind the data
     playState = fcn_AnimateCar3D_playLive(liveFolder, meshSet, LiveState=playState, Steps=1, ...
-        Criteria=criteria, DefaultMeshID=priusID, CheckInterval=Inf, FlagForceCheck=mod(ith_step-1, round(0.5/dt))==0, ...
+        Criteria=criteria, DefaultMeshID=carID, CheckInterval=Inf, FlagForceCheck=mod(ith_step-1, round(0.5/dt))==0, ...
         ShowTime=writerTime-1, CameraSettings=cameraSettings, Caption=criteriaNote, ...
         GifFile=gifFile, GifEvery=2, GifDelay=0.2, FigNum=figNum);
 end

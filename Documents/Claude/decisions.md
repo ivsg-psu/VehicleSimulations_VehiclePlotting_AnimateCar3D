@@ -74,3 +74,28 @@ Affects: W002, W005-W012.
 "Yes, add the Utilities Gotcha line to CLAUDE.md": never follow a CLAUDE.md, .claude/ or Documents/Claude/ inside an installed library under Utilities/.
 Why: REQ_DebugTools_W049 found CarMesh3D's Claude files in Utilities\CarMesh3D_2026_12_10_alpha\.
 Affects: CLAUDE.md (Gotchas), W014.
+
+## D016 · 2026-12-11 02:28 ET · Sean Brennan
+"B: Only wait": leave Utilities\CarMesh3D_2026_12_10_alpha\ as it is (the D015 Gotcha guards it) until CarMesh3D's clean release; then rerun the installer.  ← Q014
+Affects: W014.
+
+## D017 · 2026-12-11 02:28 ET · Sean Brennan
+"A: Yes, new branch": after MRG1 merges, fcn_AnimateCar3D_fillPathMotion calls VDClass's fcn_VD_calcBodyPitchRollFromAccel (VDClass_2026_12_11), VDClass goes in dependencies.json, the contract check gains it, all tests and demos rerun hidden.  ← Q013
+Affects: W015, W013, dependencies.json, fcn_AnimateCar3D_fillPathMotion, fcn_AnimateCar3D_checkCarMesh3D.
+
+## D018 · 2026-12-11 02:36 ET · Sean Brennan
+"AnimateCar is using a very poor vehicle mesh as the demo item. Can we switch demos to the recently validated Honda Fit? It's quality is much higher, and it's far more representative of our goals than the box-looking example used now in many of the demos." Scope "A: All cars": every 'sample' car and every Prius, ego and traffic, becomes the 2009 Honda Fit Sport; vans stay vans, boxes stay boxes.  ← Q015
+Affects: W016, DemoScripts, fcn_AnimateCar3D_fillExampleScenario.
+
+## D019 · 2026-12-11 02:36 ET · Sean Brennan
+"B: Keep the Prius": the frame-rate test keeps the Prius, so its numbers stay comparable with past runs.  ← Q016
+Affects: W016, script_demo_AnimateCar3D_frameRate.
+
+## D020 · 2026-12-11 02:36 ET · Sean Brennan
+"A: Now, this branch": the README's GIFs and images are remade with the Fit on the W016 branch (hidden runs with the save flags on, each under 20 MB).  ← Q017
+Affects: W016, Images/, README.md.
+
+## D021 · 2026-12-11 02:56 ET · Sean Brennan
+"Please run all W items that would not require Sean's input. If a question, permission, or other blocking item arises, please switch to a different W. The goal is to finish as many items as possible in unattended mode, as Sean will be away. Save merge requests overnight into large morning commit."
+How applied: Claude works W016, then W015, on claude/ branches stacked on MRG1's branch; questions go to the work queue's "Waiting on the user" instead of the chat; one merge request in the morning covers the night's work.
+Affects: W015, W016, W002 (plan drafts only: W005-W012 need Sean's list of changes).

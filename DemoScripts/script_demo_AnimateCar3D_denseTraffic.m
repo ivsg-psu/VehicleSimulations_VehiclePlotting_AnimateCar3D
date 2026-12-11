@@ -25,6 +25,10 @@
 %   % (template v1.4 migration, W001). What it draws is unchanged. It
 %   % loads its own meshes; files are found from the repo root, not the
 %   % current folder; GIF saving is off by default (flagSaveGifs)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The cars are the demo car from fcn_AnimateCar3D_fillDemoMeshIDs (the
+%   % 2009 Honda Fit Sport) instead of the 2013 Prius (W016, D018)
 
 % TO-DO:
 %
@@ -37,6 +41,11 @@
 % Save the animation as a GIF in the Images folder? (true rewrites the
 % README's committed GIF)
 flagSaveGifs = false;
+% (a script that remakes all the README's GIFs turns saving on by setting
+% the environment variable MATLABFLAG_ANIMATECAR3D_SAVE_GIFS to '1')
+if strcmp(getenv('MATLABFLAG_ANIMATECAR3D_SAVE_GIFS'), '1')
+    flagSaveGifs = true;
+end
 
 %% Check that this repo is set up
 if ~exist('fcn_AnimateCar3D_playScene','file') || ~exist('fcn_CarMesh3D_plotVehicle','file')
@@ -45,10 +54,11 @@ end
 repoRoot = fileparts(fileparts(mfilename('fullpath')));   % this script is in <repo>/DemoScripts
 
 %% The vehicle meshes, with their detail levels
-priusID = '2013_Toyota_Prius_Four';
-vanID = '2014_Ford_TransitConnect_XLTCargoLWB';
-meshSet = fcn_AnimateCar3D_loadMeshes({priusID, vanID, 'box'}, FigNum=-1);
-priusSpec = meshSet.(matlab.lang.makeValidName(priusID)).Full.VehicleSpec;
+demoMeshIDs = fcn_AnimateCar3D_fillDemoMeshIDs();   % the demo car (the Fit) and van
+carID = demoMeshIDs.Car;
+vanID = demoMeshIDs.Van;
+meshSet = fcn_AnimateCar3D_loadMeshes({carID, vanID, 'box'}, FigNum=-1);
+carSpec = meshSet.(matlab.lang.makeValidName(carID)).Full.VehicleSpec;
 staticScene = fcn_AnimateCar3D_loadStaticScene(fullfile(repoRoot,'Data','staticScene_cubeGrid.csv'));
 
 
@@ -63,7 +73,7 @@ trafficFile = fullfile(repoRoot,'Data','traffic_fourLaneRoad.csv');
 if ~isfile(trafficFile)
     fcn_INTERNAL_writeDemoTraffic(trafficFile, 300);
 end
-[trafficList, trafficMotions] = fcn_AnimateCar3D_loadTrafficFile(trafficFile, MeshID=priusID);
+[trafficList, trafficMotions] = fcn_AnimateCar3D_loadTrafficFile(trafficFile, MeshID=carID);
 carColors = [0.92 0.92 0.92; 0.70 0.71 0.74; 0.12 0.12 0.14; 0.75 0.12 0.10; 0.18 0.30 0.60; 0.45 0.47 0.50];
 for ith_vehicle = 1:numel(trafficList)
     if ~isnan(trafficList(ith_vehicle).Size(1))
@@ -77,8 +87,8 @@ for ith_vehicle = 1:numel(trafficList)
     end
 end
 egoTime = (0:0.05:15)';
-egoDrive = fcn_INTERNAL_integrateMotion('ego', egoTime, [-10 -1.8 0], 0, @(t) 13+0*t, @(t) 0*t, priusSpec);
-egoRow = fcn_AnimateCar3D_loadSceneList(struct('instance','ego','role','ego','meshID',priusID,'color',[0.05 0.2 0.6]));
+egoDrive = fcn_INTERNAL_integrateMotion('ego', egoTime, [-10 -1.8 0], 0, @(t) 13+0*t, @(t) 0*t, carSpec);
+egoRow = fcn_AnimateCar3D_loadSceneList(struct('instance','ego','role','ego','meshID',carID,'color',[0.05 0.2 0.6]));
 sceneList = [egoRow; trafficList];
 % (Motions as a cell array: the ego's has wheels and lights, the
 % traffic's only poses)

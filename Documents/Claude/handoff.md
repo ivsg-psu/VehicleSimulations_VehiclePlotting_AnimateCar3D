@@ -1,11 +1,12 @@
-# Handoff — 2026-12-11
-Was doing: W004 (header-only fix) and a CLAUDE.md Gotcha (D015) on claude/2026-12-10-AnimateCar3D-headers; sent W013 (body pitch/roll helper) to VDClass; took DebugTools' W049 request as W014.
-Branch: claude/2026-12-10-AnimateCar3D-headers (pushed; waiting on Sean's merge, MRG1). W001 is on main (dfa1ae6).
-Files touched (uncommitted): none after the second commit on that branch.
-Running now: nothing
-Next step: after the merge, W002 one demo end to end at a time (D014), starting with demo 1 (examples, W005): write down that demo's changes with Sean, retell it, its design doc, Sean's review.
+# Handoff — 2026-12-11 02:59
+Was doing: unattended night (D021). W016 (demos use the 2009 Honda Fit Sport) and W018 (.gitattributes) on claude/2026-12-11-AnimateCar3D-hondaFit, stacked on MRG1's branch claude/2026-12-10-AnimateCar3D-headers. Answered the Kit's requests W064 (survey) and W078 (no own rule for commit files).
+Branch: claude/2026-12-11-AnimateCar3D-hondaFit (local; to be committed and pushed after the GIF remake). MRG1 (claude/2026-12-10-AnimateCar3D-headers) pushed, not yet merged. W001 is on main (dfa1ae6).
+Files touched (uncommitted): the W016 set (fillDemoMeshIDs and its test, fillExampleScenario, 7 demo scripts, README, Images GIFs), .gitattributes, CLAUDE.md, Documents/Claude.
+Running now: the GIF remake (scratch\claudeRun_W016_gifs.m), hidden.
+Next step: check GIF sizes (< 20 MB), commit and push W016; one merge request for Sean in the morning (MRG1 first, then this branch). W015 waits on VDClass (W017).
 Open questions: none
-Waiting on the user: the MRG1 merge; the changes wanted in each demo (W005-W012); VDClass's merge and release (W013); CarMesh3D's clean release, then a demo run online (W014).
-Gotchas found this session: never follow a CLAUDE.md or .claude/ inside Utilities/ (D015). The demos save GIFs and results only when the flag at each script's top is set.
-Commit message ready: C:\Users\snb10\Desktop\Claude\Project_AnimateCar3D\commits\AnimateCar3D\ (the newest 2026_12_11 PASTE_THIS file)
+Waiting on the user: the MRG1 merge and the morning merge request; the changes wanted in each demo (W005-W012).
+Waiting on other repos: VDClass, REQ_AnimateCar3D_W017 (release zips without Claude files), which unblocks W015.
+Gotchas found this session: never follow a CLAUDE.md or .claude/ inside Utilities/ (D015). VDClass_2026_12_11's release still carries them. The demos save GIFs only when the flag at each script's top is set, or MATLABFLAG_ANIMATECAR3D_SAVE_GIFS='1'. The examples demo takes about 145 s with the Fit (73 s with the sample car).
+Commit message ready: C:\Users\snb10\Desktop\Claude\Project_AnimateCar3D\commits\AnimateCar3D\commit_message_AnimateCar3D_2026_12_11_0300_PASTE_THIS.txt
 Context not carried over: none

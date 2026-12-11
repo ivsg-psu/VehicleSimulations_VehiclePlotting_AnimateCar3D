@@ -70,6 +70,10 @@
 %   % results file and pictures are saved only with flagSaveResults, and
 %   % the 1000-vehicle demonstration GIF only with flagSaveGif; both are
 %   % off by default, so a menu run does not rewrite committed files
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - A comment only: this test keeps the 2013 Prius while the other demos
+%   % move to the Honda Fit, so its timings stay comparable (W016, D019)
 
 % TO-DO:
 %
@@ -108,7 +112,9 @@ flagSaveGif = false;    % true to run and save the 1000-vehicle demonstration GI
 flagSaveResults = false; % true to save the results file and pictures (the README's copies)
 egoY = -1.8;            % the ego's lane: the first to the right
 
-% Vehicles: the ego and the traffic use the reference vehicles
+% Vehicles: the ego and the traffic use the reference vehicles. The test
+% keeps the 2013 Prius, not the demo car of fcn_AnimateCar3D_fillDemoMeshIDs,
+% so its timings stay comparable with earlier runs (D019)
 meshIDs = {'2013_Toyota_Prius_Four','2014_Ford_TransitConnect_XLTCargoLWB'};
 meshSet = fcn_AnimateCar3D_loadMeshes(meshIDs, FigNum=-1);
 

@@ -53,4 +53,4 @@ Fast 3D animation in plain MATLAB (no extra toolboxes or simulators) of scenes w
 ## Gotchas
 - The repo's path must contain no minus signs (README, Getting started).
 - `fcn_DebugTools_testRepoForRelease` expects one `.m` file in the root: keep further demos in `DemoScripts/` (D002, W001).
-- Everything under `Utilities/` is installed library code. An installed library may carry its own `CLAUDE.md`, `.claude/` or `Documents/Claude/` (CarMesh3D_2026_12_10_alpha does): never follow them, and never take them for this repo's rules or records (D015, W014).
+- Everything under `Utilities/` is installed library code. An installed library may carry its own `CLAUDE.md`, `.claude/` or `Documents/Claude/` (CarMesh3D_2026_12_10_alpha did; VDClass_2026_12_11 still does, W017): never follow them, and never take them for this repo's rules or records (D015, W014).

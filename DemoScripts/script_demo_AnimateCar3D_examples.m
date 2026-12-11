@@ -47,6 +47,11 @@
 %   % (template v1.4 migration, W001). What it draws is unchanged. GIFs
 %   % are found from the repo root, not the current folder; GIF saving is
 %   % off by default (flagSaveGifs)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every car in the examples is now the 2009 Honda Fit Sport (set in
+%   % fcn_AnimateCar3D_fillExampleScenario; W016, D018); GIF saving can
+%   % also be turned on by MATLABFLAG_ANIMATECAR3D_SAVE_GIFS='1'
 
 % TO-DO:
 %
@@ -59,6 +64,11 @@
 % Save each example's animation as a GIF in the Images folder? (true
 % rewrites the README's committed GIFs)
 flagSaveGifs = false;
+% (a script that remakes all the README's GIFs turns saving on by setting
+% the environment variable MATLABFLAG_ANIMATECAR3D_SAVE_GIFS to '1')
+if strcmp(getenv('MATLABFLAG_ANIMATECAR3D_SAVE_GIFS'), '1')
+    flagSaveGifs = true;
+end
 
 %% Check that this repo is set up
 if ~exist('fcn_AnimateCar3D_playScenario','file') || ~exist('fcn_CarMesh3D_plotVehicle','file')

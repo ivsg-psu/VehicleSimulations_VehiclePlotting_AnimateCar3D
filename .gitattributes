@@ -1,0 +1,11 @@
+# Claude's working files stay in the repo but are left out of release
+# zips (git archive, which GitHub uses for its source-code downloads).
+# The installer unzips releases into every user repo's Utilities folder,
+# where a CLAUDE.md would be read as that repo's own rules.
+# git archive leaves out a folder marked here together with everything
+# in it (it checks the folder itself, so no "/**" is needed).
+# (Copied from DebugTools' .gitattributes, its W021 and D058; AnimateCar3D
+# W018, 2026-12-11.)
+/CLAUDE.md          export-ignore
+/.claude            export-ignore
+/Documents/Claude   export-ignore

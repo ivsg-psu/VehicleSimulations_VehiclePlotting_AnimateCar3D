@@ -24,6 +24,10 @@
 %   % (template v1.4 migration, W001). What it draws is unchanged. It
 %   % loads its own meshes; files are found from the repo root, not the
 %   % current folder; GIF saving is off by default (flagSaveGifs)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The cars are the demo car from fcn_AnimateCar3D_fillDemoMeshIDs (the
+%   % 2009 Honda Fit Sport) instead of the 2013 Prius (W016, D018)
 
 % TO-DO:
 %
@@ -36,6 +40,11 @@
 % Save the animation as a GIF in the Images folder? (true rewrites the
 % README's committed GIF)
 flagSaveGifs = false;
+% (a script that remakes all the README's GIFs turns saving on by setting
+% the environment variable MATLABFLAG_ANIMATECAR3D_SAVE_GIFS to '1')
+if strcmp(getenv('MATLABFLAG_ANIMATECAR3D_SAVE_GIFS'), '1')
+    flagSaveGifs = true;
+end
 
 %% Check that this repo is set up
 if ~exist('fcn_AnimateCar3D_playScene','file') || ~exist('fcn_CarMesh3D_plotVehicle','file')
@@ -44,10 +53,11 @@ end
 repoRoot = fileparts(fileparts(mfilename('fullpath')));   % this script is in <repo>/DemoScripts
 
 %% The vehicle meshes, with their detail levels
-priusID = '2013_Toyota_Prius_Four';
-vanID = '2014_Ford_TransitConnect_XLTCargoLWB';
-meshSet = fcn_AnimateCar3D_loadMeshes({priusID, vanID, 'box'}, FigNum=-1);
-priusSpec = meshSet.(matlab.lang.makeValidName(priusID)).Full.VehicleSpec;
+demoMeshIDs = fcn_AnimateCar3D_fillDemoMeshIDs();   % the demo car (the Fit) and van
+carID = demoMeshIDs.Car;
+vanID = demoMeshIDs.Van;
+meshSet = fcn_AnimateCar3D_loadMeshes({carID, vanID, 'box'}, FigNum=-1);
+carSpec = meshSet.(matlab.lang.makeValidName(carID)).Full.VehicleSpec;
 
 
 %% A confederate with branches, and the ego vehicle's responses
@@ -62,14 +72,14 @@ vanSpec = meshSet.(matlab.lang.makeValidName(vanID)).Full.VehicleSpec;
 dt = 0.05;
 
 % The motions (simple kinematics: speed and curvature over time)
-egoMotion  = fcn_INTERNAL_integrateMotion('ego', (0:dt:3)', [0 0 0], 0, @(t) 10+0*t, @(t) 0*t, priusSpec);
+egoMotion  = fcn_INTERNAL_integrateMotion('ego', (0:dt:3)', [0 0 0], 0, @(t) 10+0*t, @(t) 0*t, carSpec);
 egoEnd = [egoMotion.Pose(end,:), egoMotion.WheelSpin(end,1)];
 responseTime = (3:dt:9)';
 laneChange = @(t) (t>=3.3 & t<=5.3) .* (2*pi*3.6/(9*2)^2) .* sin(2*pi*(t-3.3)/2);
 egoResponses = [ ...
-    fcn_INTERNAL_integrateMotion('ego_carryOn', responseTime, egoEnd(1:3), egoEnd(4), @(t) 10+0*t, @(t) 0*t, priusSpec); ...
-    fcn_INTERNAL_integrateMotion('ego_brake',   responseTime, egoEnd(1:3), egoEnd(4), @(t) max(0, 10-6*(t-3)), @(t) 0*t, priusSpec); ...
-    fcn_INTERNAL_integrateMotion('ego_swerve',  responseTime, egoEnd(1:3), egoEnd(4), @(t) max(8, 10-1.5*(t-3)), laneChange, priusSpec)];
+    fcn_INTERNAL_integrateMotion('ego_carryOn', responseTime, egoEnd(1:3), egoEnd(4), @(t) 10+0*t, @(t) 0*t, carSpec); ...
+    fcn_INTERNAL_integrateMotion('ego_brake',   responseTime, egoEnd(1:3), egoEnd(4), @(t) max(0, 10-6*(t-3)), @(t) 0*t, carSpec); ...
+    fcn_INTERNAL_integrateMotion('ego_swerve',  responseTime, egoEnd(1:3), egoEnd(4), @(t) max(8, 10-1.5*(t-3)), laneChange, carSpec)];
 vanMotion = fcn_INTERNAL_integrateMotion('van', (0:dt:2.5)', [70 -45 pi/2], 0, @(t) 8+0*t, @(t) 0*t, vanSpec);
 vanEnd = [vanMotion.Pose(end,:), vanMotion.WheelSpin(end,1)];
 maneuverTime = (2.5:dt:9)';
@@ -84,7 +94,7 @@ vanManeuvers = [ ...
 pairColors = [0.20 0.65 0.25; 0.95 0.55 0.10; 0.55 0.30 0.80];
 sceneRows = struct('instance', {'ego','ego_carryOn','ego_brake','ego_swerve','van','van_stops','van_crosses','van_turns'}, ...
     'role', {'ego','ego','ego','ego','confederate','confederate','confederate','confederate'}, ...
-    'meshID', {priusID, priusID, priusID, priusID, vanID, vanID, vanID, vanID}, ...
+    'meshID', {carID, carID, carID, carID, vanID, vanID, vanID, vanID}, ...
     'branchOf', {'','ego','ego','ego','','van','van','van'}, 'branchID', {0,1,2,3,0,1,2,3}, ...
     'respondsTo', {'','van_stops','van_crosses','van_turns','','','',''}, ...
     'color', {[],pairColors(1,:),pairColors(2,:),pairColors(3,:),[],pairColors(1,:),pairColors(2,:),pairColors(3,:)});

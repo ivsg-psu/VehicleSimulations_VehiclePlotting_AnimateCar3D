@@ -76,12 +76,11 @@ function scenario = fcn_AnimateCar3D_fillExampleScenario(scenarioName, options)
 %                         pitching and heaving, each tire lifted; a 90
 %                         degree left turn and a right turn with the
 %                         steering wheel turning; speeding up, braking
-%                         hard with locked wheels, and backing up. The
-%                         vehicle is the 2009 Honda Fit Sport unless
-%                         Vehicle says another
+%                         hard with locked wheels, and backing up
 %
-% Each vehicle is the CarMesh3D sample car ('sample'), named 'ego',
-% unless Vehicle gives another for the ego.
+% Each car is the demo car of fcn_AnimateCar3D_fillDemoMeshIDs (the 2009
+% Honda Fit Sport); the ego is named 'ego', and Vehicle can give it
+% another mesh.
 %
 % FORMAT:
 %
@@ -106,8 +105,8 @@ function scenario = fcn_AnimateCar3D_fillExampleScenario(scenarioName, options)
 %      taillights glowing, with pools of light). Every example has one.
 %
 %      Vehicle: the ego's mesh: a CarMesh3D vehicle ID with a finished
-%      mesh, or 'sample'. Default '': the sample car, except in
-%      'vehicleTest' (the 2009 Honda Fit Sport).
+%      mesh, or 'sample' (CarMesh3D's sample car). Default '': the demo
+%      car (fcn_AnimateCar3D_fillDemoMeshIDs, the 2009 Honda Fit Sport).
 %
 %      FigNum: a figure to draw the scene and the paths from above.
 %      Empty (default) for no figure; -1 for fast mode (no input checks).
@@ -165,6 +164,13 @@ function scenario = fcn_AnimateCar3D_fillExampleScenario(scenarioName, options)
 %   % * Header only (W004): the examples script moved to
 %   %   % DemoScripts/script_demo_AnimateCar3D_examples.m; no change to
 %   %   % the code
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_AnimateCar3D_fillExampleScenario
+%   % * Every car, ego and traffic, is now the demo car from
+%   %   % fcn_AnimateCar3D_fillDemoMeshIDs (the 2009 Honda Fit Sport)
+%   %   % instead of CarMesh3D's sample car (W016, D018); Vehicle='sample'
+%   %   % still gives the sample car
 
 % TO-DO:
 %
@@ -299,12 +305,11 @@ end
 scenarioName = char(scenarioName);
 
 %%%% The scene, its paths, and the ego's motion
+demoMeshIDs = fcn_AnimateCar3D_fillDemoMeshIDs(FigNum=-1);
+demoCar = demoMeshIDs.Car;   % every car in the examples (the Fit, D018)
 egoMesh = char(options.Vehicle);
 if isempty(egoMesh)
-    egoMesh = 'sample';
-    if strcmp(char(scenarioName), 'vehicleTest')
-        egoMesh = '2009_Honda_Fit_Sport';
-    end
+    egoMesh = demoCar;
 end
 egoRow = struct('instance','ego', 'role','ego', 'meshID',egoMesh, 'color',[0.10 0.35 0.85]);
 switch scenarioName
@@ -380,7 +385,7 @@ switch scenarioName
         valid = egoS >= 0 & timeGrid >= 0;
         egoMotion = fcn_AnimateCar3D_fillPathMotion(pathXY(pathS <= 330,:), Speed=interp1(egoS(valid), egoSpeed(valid), pathS(pathS <= 330), 'linear', 14), ...
             Instance='ego', FigNum=-1);
-        extraRows = struct('instance','lead', 'role','traffic', 'meshID','sample', 'color',[0.80 0.15 0.12]);
+        extraRows = struct('instance','lead', 'role','traffic', 'meshID',demoCar, 'color',[0.80 0.15 0.12]);
         extraMotions = {leadMotion};
     case 'passing'
         roadPreset = 'twoLane';
@@ -401,7 +406,7 @@ switch scenarioName
         [egoMotion.Signals(signalRight).TurnRight] = deal(true);
         slowRows = pathS >= 40 & pathS <= 185;   % (ends before the ego does)
         slowMotion = fcn_AnimateCar3D_fillPathMotion(pathXY(slowRows,:), Speed=8, Instance='slow', FigNum=-1);
-        extraRows = struct('instance','slow', 'role','traffic', 'meshID','sample', 'color',[0.45 0.45 0.48]);
+        extraRows = struct('instance','slow', 'role','traffic', 'meshID',demoCar, 'color',[0.45 0.45 0.48]);
         extraMotions = {slowMotion};
     case 'pedestrianCrossing'
         roadPreset = 'urbanStreet';
@@ -451,7 +456,7 @@ switch scenarioName
         westward = otherOptions{strcmp(otherNames, 'straight, straight, straight')};
         keepRows = westward.S <= 11*egoMotion.Time(end);                % (ends when the ego does)
         otherMotion = fcn_AnimateCar3D_fillPathMotion(westward.XY(keepRows,:), Speed=11, Instance='other', FigNum=-1);
-        extraRows = struct('instance','other', 'role','traffic', 'meshID','sample', 'color',[0.10 0.40 0.25]);
+        extraRows = struct('instance','other', 'role','traffic', 'meshID',demoCar, 'color',[0.10 0.40 0.25]);
         extraMotions = {otherMotion};
     case 'vehicleTest'
         % (CarMesh3D's standard test motion, for this vehicle's size,
