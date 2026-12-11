@@ -4,12 +4,12 @@ Next IDs: Q018 · S001 · W019 · D022 · T002 · B001 · L001 · R001
 
 ## Now
 *What Claude is actively doing; at most two items, each with what "done" looks like.*
-- Unattended night (D021): W016 on claude/2026-12-11-AnimateCar3D-hondaFit (stacked on MRG1's branch; tests and demos pass, GIFs being remade); one merge request in the morning. W015 is blocked on VDClass (W017).
+- Unattended night (D021): W016 and W018 committed (1af1b6c) and pushed on claude/2026-12-11-AnimateCar3D-hondaFit, which holds MRG1's commits too; one merge request for the morning (MRG2). W015 is blocked on VDClass (W017).
 
 ## Priorities
 *W- and T-items, highest first, grouped High / Medium / Low / Someday. Open items only, redrawn after each finished item; a finished item moves to "Finished" below, newest first (`- [x] W031 Title (commit, date)`), never dropped. Format: `- [ ] W### Title — done when: … — links: Q/D/B IDs`*
 ### High
-- [ ] W016 (Unattended) Demos use the 2009 Honda Fit Sport instead of CarMesh3D's 'sample' car and the Prius (all cars; vans and boxes stay; frame-rate test keeps the Prius); README GIFs remade — done when: all demos and tests pass hidden, GIFs under 20 MB committed, merged — links: D018, D019, D020; branch claude/2026-12-11-AnimateCar3D-hondaFit (stacked on MRG1's branch)
+- [ ] W016 (Sean light) Demos use the 2009 Honda Fit Sport instead of CarMesh3D's 'sample' car and the Prius (all cars; vans and boxes stay; frame-rate test keeps the Prius); README GIFs remade — done when: all demos and tests pass hidden, GIFs under 20 MB committed, merged — links: D018, D019, D020; branch claude/2026-12-11-AnimateCar3D-hondaFit (stacked on MRG1's branch) — committed 1af1b6c, pushed; 3 test scripts and 8 demos pass hidden; 19 GIFs remade, largest 6.1 MB; waiting on Sean's merge (MRG2). Seen in the frames: the branching GIF's first frame (t = 0) shows no vehicle; the car appears later (for W006)
 - [ ] W015 (Blocked) fcn_AnimateCar3D_fillPathMotion calls VDClass's fcn_VD_calcBodyPitchRollFromAccel (VDClass_2026_12_11); VDClass in dependencies.json; the contract check gains it — done when: on a new branch after MRG1, all tests and demos pass hidden, merged — links: D017, W013 — blocked on VDClass (W017): its release zips still carry CLAUDE.md, .claude\ and Documents\Claude\, which the installer would put in Utilities\ (the W014 problem). Plan once unblocked: pass SmoothTime = smoothRows*median time step, so the window stays exactly round(0.5/TimeStep); keep `acceleration` for the brake lights
 - [ ] W017 (Blocked) VDClass release zips leave out Claude's files (a root .gitattributes with export-ignore, as CarMesh3D and DebugTools) — done when: VDClass's receipt names a release made after it — links: W015, W014 — waiting on VDClass: REQ_AnimateCar3D_W017 (sent 2026-12-11 02:58)
 - [ ] W002 (Sean heavy) Retell each demo in the narrated assertion-evidence style, one design doc per demo (as VDClass) — done when: every menu demo reworked and reviewed by Sean — links: W001, D014 (one demo end to end at a time, with that demo's W005-W012 changes folded in)
@@ -24,7 +24,7 @@ Next IDs: Q018 · S001 · W019 · D022 · T002 · B001 · L001 · R001
 - [ ] W011 Menu demo 7, pathLines (script_demo_AnimateCar3D_pathLines): Sean's changes — done when: as W005 — links: D011, T001
 - [ ] W012 Menu demo 8, frameRate (script_demo_AnimateCar3D_frameRate): Sean's changes — done when: as W005 — links: D011, T001
 ### Low
-- [ ] W018 (Unattended) AnimateCar3D's own release zips leave out Claude's files: a root .gitattributes with export-ignore for CLAUDE.md, .claude and Documents/Claude (as CarMesh3D, DebugTools; the W014 problem, if another repo ever installs AnimateCar3D) — done when: committed, merged — links: W014, W017
+- [ ] W018 (Sean light) AnimateCar3D's own release zips leave out Claude's files: a root .gitattributes with export-ignore for CLAUDE.md, .claude and Documents/Claude (as CarMesh3D, DebugTools; the W014 problem, if another repo ever installs AnimateCar3D) — done when: committed, merged — links: W014, W017 — committed 1af1b6c (a copy of DebugTools' file; not checked with git check-attr, which would prompt); waiting on MRG2
 - [ ] W004 (Blocked) Stale header text in three functions — done when: merged — links: W001, D012 — headers fixed with revision entries, tests pass (2026-12-11 00:36); on claude/2026-12-10-AnimateCar3D-headers
 ### Someday
 - [ ] 
