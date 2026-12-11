@@ -1,4 +1,4 @@
-# Handoff — 2026-12-11 03:12
+# Handoff — 2026-12-11 03:08
 Was doing: unattended night (D021). W016 (demos use the 2009 Honda Fit Sport, GIFs remade) and W018 (.gitattributes) committed as 1af1b6c and pushed. Answered the Kit's requests W064 and W078. Sent VDClass REQ_AnimateCar3D_W017 (release zips without Claude files), which blocks W015.
 Branch: claude/2026-12-11-AnimateCar3D-hondaFit (pushed). It holds MRG1's two commits (d2f536f, cea9b09) as well, so one merge into main brings in both. W001 is on main (dfa1ae6).
 Files touched (uncommitted): none after the records commit.
