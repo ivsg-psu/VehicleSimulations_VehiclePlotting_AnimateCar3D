@@ -1,5 +1,5 @@
 # Work queue: AnimateCar3D   (updated 2026-12-10)
-Next IDs: Q013 · S001 · W013 · D015 · T002 · B001 · L001 · R001
+Next IDs: Q013 · S001 · W015 · D016 · T002 · B001 · L001 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Now
@@ -21,6 +21,8 @@ Next IDs: Q013 · S001 · W013 · D015 · T002 · B001 · L001 · R001
 - [ ] W011 Menu demo 7, pathLines (script_demo_AnimateCar3D_pathLines): Sean's changes — done when: as W005 — links: D011, T001
 - [ ] W012 Menu demo 8, frameRate (script_demo_AnimateCar3D_frameRate): Sean's changes — done when: as W005 — links: D011, T001
 ### Low
+- [ ] W014 Answer REQ_DebugTools_W049: the installed Utilities\CarMesh3D_2026_12_10_alpha\ holds CarMesh3D's own Claude files (CLAUDE.md, .claude\, Documents\Claude\); never follow them; after CarMesh3D's first release without them, reinstall so the old folder is replaced — done when: the clean release is installed, receipt Done — links: receipt Taken 2026-12-11 01:17
+- [ ] W013 Waiting on VDClass: REQ_AnimateCar3D_W013 (the body pitch/roll from accelerations, extracted from fcn_AnimateCar3D_fillPathMotion as a helper for VDClass; Sean 2026-12-11 00:42: "I'd like to get VDClass handling all the vehicle dynamics prediction of effects, including approximations") — done when: receipt Done with the VDClass release; then Sean decides whether AnimateCar3D calls it (VDClass in dependencies.json) — links: helper and test C:\Users\snb10\Desktop\Claude\Project_AnimateCar3D\scratch\repro_W013\ (match with AnimateCar3D: difference 0 in 5 cases) — taken as VDClass W091; built on a VDClass claude/ branch (a43ef26), name and call as proposed, in Functions/BodyMotion/; waits on Sean's VDClass merge and a VDClass release. Callers must pass K x 1 columns (rows now stop with an error); it now needs DebugTools (2026-12-11 01:29)
 - [ ] W004 Stale header text in three functions — done when: merged — links: W001, D012 — headers fixed with revision entries, tests pass (2026-12-11 00:36); on claude/2026-12-10-AnimateCar3D-headers
 ### Someday
 - [ ] 

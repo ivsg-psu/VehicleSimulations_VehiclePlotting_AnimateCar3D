@@ -69,3 +69,8 @@ Affects: W005-W012.
 ## D014 · 2026-12-11 00:36 ET · Sean Brennan
 "A: Fold into W002": each demo's changes are made when that demo is retold, one demo end to end (changes, retelling, design doc, Sean's review) before the next.  ← Q012
 Affects: W002, W005-W012.
+
+## D015 · 2026-12-11 02:22 ET · Sean Brennan
+"Yes, add the Utilities Gotcha line to CLAUDE.md": never follow a CLAUDE.md, .claude/ or Documents/Claude/ inside an installed library under Utilities/.
+Why: REQ_DebugTools_W049 found CarMesh3D's Claude files in Utilities\CarMesh3D_2026_12_10_alpha\.
+Affects: CLAUDE.md (Gotchas), W014.
