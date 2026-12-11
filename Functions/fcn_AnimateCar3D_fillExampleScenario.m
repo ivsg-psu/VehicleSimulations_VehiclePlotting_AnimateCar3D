@@ -136,7 +136,8 @@ function scenario = fcn_AnimateCar3D_fillExampleScenario(scenarioName, options)
 %       fcn_AnimateCar3D_playScenario(scenario);
 %
 %       See the script: script_test_fcn_AnimateCar3D_fillExampleScenario.m
-%       for a full test suite, and script_examples_AnimateCar3D.m.
+%       for a full test suite, and the examples demo,
+%       DemoScripts/script_demo_AnimateCar3D_examples.m.
 %
 % This function was written on 2026_11_19 by S. Brennan (drafted with
 % Claude)
@@ -158,6 +159,12 @@ function scenario = fcn_AnimateCar3D_fillExampleScenario(scenarioName, options)
 %   %   % CarMesh3D's standard test motion on the two-lane road, every
 %   %   % signal and motion input in turn (step 7B of the plan of
 %   %   % 2026-11-27); new option Vehicle (the ego's mesh, any example)
+%
+% 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_AnimateCar3D_fillExampleScenario
+%   % * Header only (W004): the examples script moved to
+%   %   % DemoScripts/script_demo_AnimateCar3D_examples.m; no change to
+%   %   % the code
 
 % TO-DO:
 %

@@ -53,3 +53,19 @@ Affects: W001, W003 (waiting on CarMesh3D), script_demo_AnimateCar3D.m, README "
 ## D010 · 2026-12-10 17:10 ET · Sean Brennan
 "B: Wait, commit nothing": W001 stays uncommitted on its claude/ branch until the CarMesh3D release is installed; then test, commit and ask for the merge in one go.  ← Q008
 Affects: W001.
+
+## D011 · 2026-12-10 23:56 ET · Sean Brennan
+T001 (the demo menu): "There's some changes needed for each item, and let's add each as a W item with medium priority. Then let's review the tasking list to decide next actions."  ← Q009
+Affects: W001 (merged as dfa1ae6), W005 to W012 (one per menu demo; read by Claude as "each item" = each demo, a guess to confirm in the review).
+
+## D012 · 2026-12-10 23:56 ET · Sean Brennan
+Next work: "(A) but small fix only to function headers": W004 only, not W002 yet.  ← Q010
+Affects: W004, W002.
+
+## D013 · 2026-12-11 00:36 ET · Sean Brennan
+"A: Yes, one per demo": W005-W012 are one W-item per menu demo, as written.  ← Q011
+Affects: W005-W012.
+
+## D014 · 2026-12-11 00:36 ET · Sean Brennan
+"A: Fold into W002": each demo's changes are made when that demo is retold, one demo end to end (changes, retelling, design doc, Sean's review) before the next.  ← Q012
+Affects: W002, W005-W012.

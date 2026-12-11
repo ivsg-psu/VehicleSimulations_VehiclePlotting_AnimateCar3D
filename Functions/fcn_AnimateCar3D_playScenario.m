@@ -120,7 +120,8 @@ function playResult = fcn_AnimateCar3D_playScenario(scenario, options)
 %       fcn_AnimateCar3D_playScenario(scenario, GifFile='curvy.gif');
 %
 %       See the script: script_test_fcn_AnimateCar3D_playScenario.m for a
-%       full test suite, and script_examples_AnimateCar3D.m.
+%       full test suite, and the examples demo,
+%       DemoScripts/script_demo_AnimateCar3D_examples.m.
 %
 % This function was written on 2026_11_19 by S. Brennan (drafted with
 % Claude)
@@ -147,6 +148,12 @@ function playResult = fcn_AnimateCar3D_playScenario(scenario, options)
 %   %   % called with FollowHeight=false, since this function raises the
 %   %   % camera with the followed object itself (CarMesh3D's camera began
 %   %   % following height by default on 2026_11_20, so it rose twice)
+%
+% 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_AnimateCar3D_playScenario
+%   % * Header only (W004): the examples script moved to
+%   %   % DemoScripts/script_demo_AnimateCar3D_examples.m; no change to
+%   %   % the code
 
 % TO-DO:
 %

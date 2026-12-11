@@ -1,11 +1,11 @@
-# Handoff — 2026-12-10
-Was doing: W001, template v1.4 migration of script_demo_AnimateCar3D with the demo menu (DemoScripts/, dependencies.json, bootstrap v1.3).
-Branch: claude/2026-12-10-AnimateCar3D-template-v1.4 (committed and pushed; waiting on Sean's merge).
-Files touched (uncommitted): none after the W001 commit.
+# Handoff — 2026-12-11
+Was doing: W004 (header-only fix in three functions); recorded T001's result as W005-W012 (one per menu demo, D011, D013), folded into W002 (D014).
+Branch: claude/2026-12-10-AnimateCar3D-headers (committed and pushed; waiting on Sean's merge). W001 is on main (dfa1ae6).
+Files touched (uncommitted): none after the W004 commit.
 Running now: nothing
-Next step: Sean's T001 (try the menu), then the merge. After it: W002 (retell each demo, assertion-evidence style, a design doc per demo), W004 (stale header text).
+Next step: after the merge, W002 one demo end to end at a time: write down that demo's changes with Sean (W005-W012), retell it in assertion-evidence style, its design doc, Sean's review.
 Open questions: none
-Waiting on the user: T001, the merge.
-Gotchas found this session: CarMesh3D_2026_11_20 lacked what AnimateCar3D uses; CarMesh3D_2026_12_10_alpha passes the contract 79/79. The demos save GIFs and results only when the flag at each script's top is set.
-Commit message ready: C:\Users\snb10\Desktop\Claude\Project_AnimateCar3D\commits\AnimateCar3D\ (the 2026_12_10 PASTE_THIS file)
+Waiting on the user: the W004 merge; the changes wanted in each demo.
+Gotchas found this session: the demos save GIFs and results only when the flag at each script's top is set.
+Commit message ready: C:\Users\snb10\Desktop\Claude\Project_AnimateCar3D\commits\AnimateCar3D\ (the 2026_12_11 PASTE_THIS file)
 Context not carried over: none

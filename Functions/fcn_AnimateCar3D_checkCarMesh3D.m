@@ -56,9 +56,10 @@ function checkReport = fcn_AnimateCar3D_checkCarMesh3D(options)
 %      CarMesh3DRoot: the root folder of the CarMesh3D copy to check (the
 %      folder holding its Functions and Data folders). Default: the
 %      folder in the environment variable
-%      MATLABFLAG_ANIMATECAR3D_CARMESH3D_ROOT (set by
-%      script_demo_AnimateCar3D), or else the copy where MATLAB finds
-%      fcn_CarMesh3D_plotVehicle.
+%      MATLABFLAG_ANIMATECAR3D_CARMESH3D_ROOT, if set (for checking
+%      another copy by hand; script_demo_AnimateCar3D clears it), or
+%      else the copy where MATLAB finds fcn_CarMesh3D_plotVehicle (the
+%      release installed in Utilities).
 %
 %      Checks: 'all' (default), or a cell array of category names from
 %      the list above, e.g. {'functions','inputs'}.
@@ -134,6 +135,12 @@ function checkReport = fcn_AnimateCar3D_checkCarMesh3D(options)
 % - In fcn_AnimateCar3D_checkCarMesh3D
 %   % * fcn_CarMesh3D_plotVehicle's LampFaults option in the contract (the
 %   %   % scene player passes each near object's lamp faults)
+%
+% 2026_12_10 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_AnimateCar3D_checkCarMesh3D
+%   % * Header only (W004): the demo script no longer sets
+%   %   % MATLABFLAG_ANIMATECAR3D_CARMESH3D_ROOT (it clears it, since
+%   %   % CarMesh3D is now an installed release); no change to the code
 
 % TO-DO:
 %
