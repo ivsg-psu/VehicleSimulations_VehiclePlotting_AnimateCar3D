@@ -99,3 +99,7 @@ Affects: W016, Images/, README.md.
 "Please run all W items that would not require Sean's input. If a question, permission, or other blocking item arises, please switch to a different W. The goal is to finish as many items as possible in unattended mode, as Sean will be away. Save merge requests overnight into large morning commit."
 How applied: Claude works W016, then W015, on claude/ branches stacked on MRG1's branch; questions go to the work queue's "Waiting on the user" instead of the chat; one merge request in the morning covers the night's work.
 Affects: W015, W016, W002 (plan drafts only: W005-W012 need Sean's list of changes).
+
+## D022 · 2026-12-15 02:03 ET · Sean Brennan
+"A: Yes, as written": the work queue's three goals stand as Claude drafted them (G1 clear many-object animations with real-looking vehicles; G2 every menu demo retold and reviewed; G3 libraries only as clean releases, dynamics from VDClass).  ← Q018
+Affects: work_queue.md Goals; every card's Goal field.

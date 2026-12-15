@@ -1,11 +1,11 @@
 # Work queue: AnimateCar3D
-**ID ledger: next W019 · Q019 · S001 · D022 · T002 · B001 · L001 · R001**
+**ID ledger: next W019 · Q019 · S001 · D023 · T002 · B001 · L001 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md). The start-up hook shows each card down to "Item notes"; keep what an agent must see at start above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
-- **G1 (draft) IVSG researchers can make clear 3D animations and GIFs of scenes with many vehicles, pedestrians and moving items, in plain MATLAB, with vehicles that look like real ones.** Done when: every menu demo and README GIF shows this with validated vehicle meshes, and the tests pass.
-- **G2 (draft) Every menu demo tells its story clearly, in the narrated assertion-evidence style, and Sean has reviewed each one.** Done when: all eight menu demos are retold, each with its design doc, and reviewed by Sean.
-- **G3 (draft) AnimateCar3D takes its libraries only as clean releases, and leaves vehicle-dynamics estimates to VDClass.** Done when: CarMesh3D and VDClass come in as releases with no Claude files in them, and body pitch and roll come from VDClass.
+- **G1 IVSG researchers can make clear 3D animations and GIFs of scenes with many vehicles, pedestrians and moving items, in plain MATLAB, with vehicles that look like real ones.** Done when: every menu demo and README GIF shows this with validated vehicle meshes, and the tests pass.
+- **G2 Every menu demo tells its story clearly, in the narrated assertion-evidence style, and Sean has reviewed each one.** Done when: all eight menu demos are retold, each with its design doc, and reviewed by Sean.
+- **G3 AnimateCar3D takes its libraries only as clean releases, and leaves vehicle-dynamics estimates to VDClass.** Done when: CarMesh3D and VDClass come in as releases with no Claude files in them, and body pitch and roll come from VDClass.
 
 ## Names
 - **Fit**: CarMesh3D's validated mesh of a 2009 Honda Fit Sport (vehicle ID `2009_Honda_Fit_Sport`), now the car in every demo except the frame-rate test.
@@ -18,7 +18,7 @@
 - **contract check**: `fcn_AnimateCar3D_checkCarMesh3D`, which checks that the installed CarMesh3D still has everything AnimateCar3D uses.
 
 ## Priorities
-*As of: 2026-12-15 01:58*
+*As of: 2026-12-15 02:03*
 
 ### #1 Every car in the demos and README GIFs is the Fit
 *The switch from the sample car and the Prius is done, tested and pushed on MRG2's branch; only Sean's review and merge are left.*
@@ -258,7 +258,7 @@
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- Q018 Are the three draft goals right (G1 demos with real-looking vehicles; G2 every menu demo retold and reviewed; G3 libraries only as clean releases, dynamics from VDClass)? A: yes, as written; B: Sean will reword them. (asked 2026-12-15)
+- 
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
