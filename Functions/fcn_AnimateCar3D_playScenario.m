@@ -11,6 +11,12 @@ function playResult = fcn_AnimateCar3D_playScenario(scenario, options)
 %       scenario = fcn_AnimateCar3D_fillExampleScenario('laneChange');
 %       fcn_AnimateCar3D_playScenario(scenario);
 %
+% It is made of two functions that can also be used on their own, to
+% play a scenario one frame at a time in any axes (a demo panel, for
+% example), in any order: fcn_AnimateCar3D_startScenario (the scene, the
+% meshes, the catalog, the camera) and fcn_AnimateCar3D_drawScenarioFrame
+% (one frame). This function adds the caption and the GIF.
+%
 % FORMAT:
 %
 %       playResult = fcn_AnimateCar3D_playScenario(scenario,...
@@ -104,15 +110,17 @@ function playResult = fcn_AnimateCar3D_playScenario(scenario, options)
 % OUTPUTS:
 %
 %      playResult: Catalog, MeshSet, PlayerState, Figure, Axes, Times
-%      (the frames' times), and GifFrames.
+%      (the frames' times), GifFrames, and RoadHandles.
 %
 % DEPENDENCIES:
 %
-%      fcn_AnimateCar3D_loadMeshes, fcn_AnimateCar3D_buildCatalog,
-%      fcn_AnimateCar3D_plotRoad, fcn_AnimateCar3D_fillDisplayCriteria,
-%      fcn_AnimateCar3D_getObjectState, fcn_AnimateCar3D_selectObjects,
-%      fcn_AnimateCar3D_playScene; CarMesh3D: fcn_CarMesh3D_plotScene,
-%      fcn_CarMesh3D_fillCameraSettings, fcn_CarMesh3D_updateCamera
+%      fcn_AnimateCar3D_startScenario, fcn_AnimateCar3D_drawScenarioFrame
+%      (and through them fcn_AnimateCar3D_loadMeshes,
+%      fcn_AnimateCar3D_buildCatalog, fcn_AnimateCar3D_plotRoad,
+%      fcn_AnimateCar3D_fillDisplayCriteria, fcn_AnimateCar3D_getObjectState,
+%      fcn_AnimateCar3D_selectObjects, fcn_AnimateCar3D_playScene;
+%      CarMesh3D: fcn_CarMesh3D_plotScene, fcn_CarMesh3D_fillCameraSettings,
+%      fcn_CarMesh3D_updateCamera)
 %
 % EXAMPLES:
 %
@@ -154,6 +162,14 @@ function playResult = fcn_AnimateCar3D_playScenario(scenario, options)
 %   % * Header only (W004): the examples script moved to
 %   %   % DemoScripts/script_demo_AnimateCar3D_examples.m; no change to
 %   %   % the code
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_AnimateCar3D_playScenario
+%   % * Split in two (AnimateCar3D D027): everything before the frame
+%   %   % loop is now fcn_AnimateCar3D_startScenario, and one pass of the
+%   %   % loop fcn_AnimateCar3D_drawScenarioFrame, so a demo panel can play
+%   %   % a scenario a frame at a time; this function keeps its inputs,
+%   %   % outputs and pictures, and adds the caption and the GIF
 
 % TO-DO:
 %
@@ -290,103 +306,17 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-%%%% Day or night
-timeOfDay = options.TimeOfDay;
-if isempty(timeOfDay)
-    timeOfDay = 'day';
-    if isfield(scenario, 'TimeOfDay') && ~isempty(scenario.TimeOfDay)
-        timeOfDay = scenario.TimeOfDay;
-    end
-end
-timeOfDay = lower(char(timeOfDay));
-flagNight = strcmp(timeOfDay, 'night');
-
-%%%% How the camera swings (a bearing in degrees, as a function of time)
-swingFunction = fcn_INTERNAL_swingFunction(options.CameraSwing, options.SwingRange, options.SwingSeed, scenario);
-
-%%%% How the camera tilts
-pitchMode = options.CameraPitch;
-if isempty(pitchMode)
-    pitchMode = 'none';
-    if isfield(scenario, 'CameraPitch') && ~isempty(scenario.CameraPitch)
-        pitchMode = scenario.CameraPitch;
-    end
-end
-if islogical(pitchMode)
-    pitchModes = {'none','vehicle'};
-    pitchMode = pitchModes{pitchMode + 1};
-end
-
-%%%% Meshes and the catalog
-sceneList = scenario.SceneList;
-meshIDs = unique({sceneList.MeshID});
-meshSet = fcn_AnimateCar3D_loadMeshes(meshIDs, FigNum=-1);
-catalog = fcn_AnimateCar3D_buildCatalog(sceneList, Motions=scenario.Motions, FigNum=-1);
-
-%%%% The figure: ground (no grid lines), the road, the centerline options
-if isequal(options.FigNum, -1)
-    figureHandle = gcf;
-else
-    figureHandle = figure(options.FigNum);
-end
-clf(figureHandle);
-set(figureHandle, 'Color', 'w');
-if flagNight
-    set(figureHandle, 'Color', [0.03 0.04 0.08]);       % (the night sky, also behind the caption)
-end
-pathPoints = cell2mat(cellfun(@(motion) motion.Pose(:,1:2), scenario.Motions(:), 'UniformOutput', false));
-if isfield(scenario, 'CenterlineOptions') && ~isempty(scenario.CenterlineOptions)
-    pathPoints = [pathPoints; cell2mat(cellfun(@(option) option.XY, scenario.CenterlineOptions(:), 'UniformOutput', false))];
-end
-extent = [min(pathPoints(:,1)) - 150, max(pathPoints(:,1)) + 150, min(pathPoints(:,2)) - 150, max(pathPoints(:,2)) + 150];
-terrain = options.Terrain;
-if ischar(terrain) && strcmp(terrain, 'auto')
-    terrain = [];
-    if ~fcn_INTERNAL_isLevel(scenario.Road)
-        terrain = fcn_AnimateCar3D_fillTerrain(scenario.Road, FigNum=-1);
-    end
-end
-groundColor = [0.55 0.62 0.48];
-if flagNight
-    groundColor = 0.40*groundColor;                     % (as dark as the road's night grass, under the night lighting)
-end
-fcn_CarMesh3D_plotScene(GroundExtent=extent, GridSpacing=0, GroundColor=groundColor, TimeOfDay=timeOfDay, FigNum=figureHandle.Number);
-axesHandle = get(figureHandle, 'CurrentAxes');
-set(axesHandle, 'Position', [0 0 1 0.9]);
-zLimits = [-0.5 40];
-if ~isempty(terrain)
-    delete(findall(axesHandle, 'Type', 'patch'));      % (the flat ground: the terrain replaces it)
-    fcn_AnimateCar3D_plotTerrain(terrain, TimeOfDay=timeOfDay, AxesHandle=axesHandle, FigNum=-1);
-    extent = [terrain.X([1 end]) terrain.Y([1 end])];
-    zLimits = [min(terrain.Z(:)) - 1, max(terrain.Z(:)) + 40];
-end
-roadHandles = fcn_AnimateCar3D_plotRoad(scenario.Road, FlagShowBanks=isempty(terrain), TimeOfDay=timeOfDay, AxesHandle=axesHandle, FigNum=-1);
-if options.FlagShowOptions && isfield(scenario, 'CenterlineOptions')
-    pathColors = [0.10 0.35 0.85; 0.85 0.33 0.10; 0.49 0.18 0.56; 0.47 0.67 0.19; 0.30 0.75 0.93; 0.64 0.08 0.18];
-    for ith_option = 1:numel(scenario.CenterlineOptions)
-        thisOption = scenario.CenterlineOptions{ith_option};
-        optionZ = 0.04*ones(size(thisOption.S));
-        if ~isempty(terrain)
-            optionZ = fcn_AnimateCar3D_getRoadHeight(scenario.Road, thisOption.XY, FigNum=-1) + 0.06;
-        end
-        line(axesHandle, thisOption.XY(:,1), thisOption.XY(:,2), optionZ, 'LineWidth', 1.5, ...
-            'Color', pathColors(mod(ith_option-1, size(pathColors,1))+1,:), 'Tag', 'AnimateCar3D centerline option');
-    end
-end
-axis(axesHandle, 'equal');
-axis(axesHandle, 'off');
-set(axesHandle, 'XLim', extent(1:2), 'YLim', extent(3:4), 'ZLim', zLimits, 'Projection', 'perspective');
-cameraSettings = options.CameraSettings;
-if ischar(cameraSettings) && strcmp(cameraSettings, 'default')
-    cameraSettings = fcn_CarMesh3D_fillCameraSettings(Mode='kite', Position=[-22 -16 10], Target=[18 1 0], FieldOfView=45, FigNum=-1);
-end
-followIndex = find(strcmp({catalog.Objects.Instance}, options.CameraFollow), 1);
+%%%% The scene: meshes, catalog, ground, road, camera, frame times
+% (into figure FigNum, cleared; -1 for the current figure)
+scenarioState = fcn_AnimateCar3D_startScenario(scenario, TimeStep=options.TimeStep, CameraSettings=options.CameraSettings, ...
+    CameraFollow=options.CameraFollow, FlagShowOptions=options.FlagShowOptions, Terrain=options.Terrain, ...
+    CameraPitch=options.CameraPitch, CameraSwing=options.CameraSwing, SwingRange=options.SwingRange, ...
+    SwingSeed=options.SwingSeed, TimeOfDay=options.TimeOfDay, FigNum=options.FigNum);
+figureHandle = scenarioState.Figure;
+axesHandle = scenarioState.Axes;
+frameTimes = scenarioState.FrameTimes;
 
 %%%% The frames
-criteria = fcn_AnimateCar3D_fillDisplayCriteria();
-selectorState = [];
-playerState = [];
-frameTimes = (catalog.TimeStart:options.TimeStep:catalog.TimeEnd)';
 gifDelay = options.GifDelay;
 if isempty(gifDelay)
     gifDelay = options.TimeStep;
@@ -394,79 +324,13 @@ end
 gifColorMap = [];
 gifFrames = 0;
 for ith_frame = 1:numel(frameTimes)
-    thisTime = frameTimes(ith_frame);
     if ~isgraphics(figureHandle)
-        break;
+        break;      % (the figure was closed: stop playing)
     end
-    if ~isempty(cameraSettings) && ~isempty(followIndex)
-        followState = fcn_AnimateCar3D_getObjectState(catalog, followIndex, thisTime, Detail='pose', FigNum=-1);
-        if followState.Exists
-            cameraPose = followState.Pose;
-            swingTurn = 0;
-            if ~isempty(swingFunction)
-                % (turn the camera about the object to the bearing: its own
-                % bearing at heading 0, from the settings, is rigBearing)
-                if ~exist('rigBearing', 'var')
-                    rigPosition = fcn_CarMesh3D_updateCamera(cameraSettings, [0 0 0], Time=0, AxesHandle=axesHandle, FigNum=-1);
-                    rigBearing = atan2(rigPosition(2), rigPosition(1));
-                end
-                swingTurn = swingFunction(thisTime)*pi/180 - rigBearing;
-                cameraPose(end) = cameraPose(end) + swingTurn;
-            end
-            fcn_CarMesh3D_updateCamera(cameraSettings, cameraPose, Time=thisTime, AxesHandle=axesHandle, ...
-                FlagFollowHeight=false, FigNum=-1);
-            % (CarMesh3D's camera kept to z = 0 by FollowHeight=false: raised
-            % here with the followed object, once; CarMesh3D raises it by
-            % default since 2026_11_20, which raised it twice)
-            heightUp = [0 0 followState.Pose(3)];
-            set(axesHandle, 'CameraPosition', get(axesHandle, 'CameraPosition') + heightUp, ...
-                'CameraTarget', get(axesHandle, 'CameraTarget') + heightUp);
-            if ~strcmp(pitchMode, 'none')
-                % (turn the camera about the object by the pitch: yaw back,
-                % pitch, yaw again; positive pitch is nose down)
-                % (along the object's heading; with a swing, along the way
-                % the camera looks: the object's slope that way, from its
-                % pitch and roll)
-                yaw = followState.Pose(6);
-                pitch = followState.Pose(5);
-                if ~isempty(swingFunction)
-                    lookVector = get(axesHandle, 'CameraTarget') - get(axesHandle, 'CameraPosition');
-                    lookTurn = atan2(lookVector(2), lookVector(1)) - yaw;
-                    yaw = yaw + lookTurn;
-                    pitch = followState.Pose(5)*cos(lookTurn) - followState.Pose(4)*sin(lookTurn);
-                end
-                if strcmp(pitchMode, 'road')
-                    % (the road's grade at the camera, along the heading)
-                    cameraXY = get(axesHandle, 'CameraPosition');
-                    probeXY = cameraXY(1:2) + [1; -1]*1.4*[cos(yaw) sin(yaw)];
-                    probeZ = fcn_AnimateCar3D_getRoadHeight(scenario.Road, probeXY, FigNum=-1);
-                    pitch = -atan((probeZ(1) - probeZ(2))/2.8);
-                end
-                rotationYaw = [cos(yaw) -sin(yaw) 0; sin(yaw) cos(yaw) 0; 0 0 1];
-                rotationPitch = [cos(pitch) 0 sin(pitch); 0 1 0; -sin(pitch) 0 cos(pitch)];
-                rotation = rotationYaw*rotationPitch*rotationYaw';
-                pivot = followState.Pose(1:3);
-                set(axesHandle, 'CameraPosition', pivot + (rotation*(get(axesHandle, 'CameraPosition') - pivot)')', ...
-                    'CameraTarget', pivot + (rotation*(get(axesHandle, 'CameraTarget') - pivot)')', ...
-                    'CameraUpVector', (rotation*[0; 0; 1])');
-            end
-        end
-    end
-    [displayList, selectorState] = fcn_AnimateCar3D_selectObjects(catalog, thisTime, criteria, SelectorState=selectorState, ...
-        Camera=axesHandle, MeshSet=meshSet);
-    playerState = fcn_AnimateCar3D_playScene(displayList, meshSet, PlayerState=playerState, FlagLightEffects=flagNight, FigNum=figureHandle.Number);
+    % (the camera, the selector, and the player, for this frame)
+    [scenarioState, frameInfo] = fcn_AnimateCar3D_drawScenarioFrame(scenarioState, ith_frame, FigNum=-1);
     if options.Caption
-        followSpeed = NaN;
-        if ~isempty(followIndex)
-            % (the followed object's speed, from its poses just before and after)
-            nearTimes = min(max(thisTime + [-0.05 0.05], catalog.TimeStart), catalog.TimeEnd);
-            nearStates = fcn_AnimateCar3D_getObjectState(catalog, followIndex, nearTimes(1), Detail='full', FigNum=-1);
-            nearStates(2) = fcn_AnimateCar3D_getObjectState(catalog, followIndex, nearTimes(2), Detail='full', FigNum=-1);
-            if diff(nearTimes) > 0 && all([nearStates.Exists])
-                followSpeed = norm(nearStates(2).Pose(1:2) - nearStates(1).Pose(1:2))/diff(nearTimes);
-            end
-        end
-        fcn_INTERNAL_caption(figureHandle, scenario, thisTime, followSpeed, options.CameraFollow);
+        fcn_INTERNAL_caption(figureHandle, frameInfo.CaptionLines);
     end
     drawnow;
     if ~isempty(options.GifFile)
@@ -474,8 +338,8 @@ for ith_frame = 1:numel(frameTimes)
     end
 end
 
-playResult = struct('Catalog',catalog, 'MeshSet',meshSet, 'PlayerState',playerState, 'Figure',figureHandle, ...
-    'Axes',axesHandle, 'Times',frameTimes, 'GifFrames',gifFrames, 'RoadHandles',roadHandles);
+playResult = struct('Catalog',scenarioState.Catalog, 'MeshSet',scenarioState.MeshSet, 'PlayerState',scenarioState.PlayerState, ...
+    'Figure',figureHandle, 'Axes',axesHandle, 'Times',frameTimes, 'GifFrames',gifFrames, 'RoadHandles',scenarioState.RoadHandles);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -511,76 +375,11 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% fcn_INTERNAL_isLevel
-function flagLevel = fcn_INTERNAL_isLevel(road)
-% True when no road in it has hills or banking
-if isfield(road, 'Roads')
-    roads = road.Roads;
-else
-    roads = road;
-end
-flagLevel = true;
-for ith_road = 1:numel(roads)
-    if isfield(roads(ith_road), 'ElevationProfile') && ~isempty(roads(ith_road).ElevationProfile)
-        records = roads(ith_road).ElevationProfile;
-        flagLevel = flagLevel && all([records.A records.B records.C records.D]==0);
-    end
-    if isfield(roads(ith_road), 'LateralProfile') && isfield(roads(ith_road).LateralProfile, 'Superelevation')
-        records = roads(ith_road).LateralProfile.Superelevation;
-        flagLevel = flagLevel && all([records.A records.B records.C records.D]==0);
-    end
-end
-end % Ends fcn_INTERNAL_isLevel
-
-%% fcn_INTERNAL_swingFunction
-function swingFunction = fcn_INTERNAL_swingFunction(swing, swingRange, swingSeed, scenario)
-% The camera's bearing (degrees) as a function of scenario time, or []
-% for no swing. Bearings are from the object, relative to its heading:
-% 180 behind.
-startTime = 0; endTime = 1;
-if isfield(scenario, 'Motions') && ~isempty(scenario.Motions)
-    startTime = min(cellfun(@(m) m.Time(1), scenario.Motions));
-    endTime = max(cellfun(@(m) m.Time(end), scenario.Motions));
-end
-duration = max(endTime - startTime, eps);
-if isempty(swing)
-    swingFunction = [];
-elseif isa(swing, 'function_handle')
-    swingFunction = swing;
-elseif ischar(swing) || isstring(swing)
-    % (random: a new bearing about every 6 s, eased between, from the seed)
-    if isempty(swingSeed)
-        swingSeed = 1;
-        if isfield(scenario, 'Seed') && ~isempty(scenario.Seed)
-            swingSeed = scenario.Seed;
-        end
-    end
-    randomStream = RandStream('mt19937ar', 'Seed', swingSeed);
-    Nknots = max(2, ceil(duration/6) + 1);
-    knotTimes = linspace(startTime, endTime, Nknots)';
-    knotBearings = swingRange(1) + diff(swingRange)*randomStream.rand(Nknots, 1);
-    swingFunction = @(t) interp1(knotTimes, knotBearings, min(max(t, startTime), endTime), 'pchip');
-elseif isscalar(swing)
-    swingFunction = @(t) swing + 0*t;
-else
-    swingFunction = @(t) swing(1) + (swing(2) - swing(1))*min(max((t - startTime)/duration, 0), 1);
-end
-end % Ends fcn_INTERNAL_swingFunction
-
 %% fcn_INTERNAL_caption
-function fcn_INTERNAL_caption(figureHandle, scenario, thisTime, followSpeed, followName)
-% A caption: the scenario's name and description, the time, and the
-% followed object's speed
-captionLines = {sprintf('t = %.1f s', thisTime)};
-if isfield(scenario, 'Name')
-    captionLines{1} = sprintf('%s: t = %.1f s', scenario.Name, thisTime);
-end
-if isfinite(followSpeed)
-    captionLines{1} = sprintf('%s; %s speed %.1f m/s', captionLines{1}, followName, followSpeed);
-end
-if isfield(scenario, 'Description')
-    captionLines{2} = scenario.Description;
-end
+function fcn_INTERNAL_caption(figureHandle, captionLines)
+% A caption across the top of the figure: the lines
+% fcn_AnimateCar3D_drawScenarioFrame gives (the scenario's name, the
+% time, the followed object's speed, and the description)
 caption = findall(figureHandle, 'Tag', 'AnimateCar3D scenario caption');
 if isempty(caption)
     annotation(figureHandle, 'textbox', [0 0.9 1 0.1], 'String', captionLines, 'Tag', 'AnimateCar3D scenario caption', ...

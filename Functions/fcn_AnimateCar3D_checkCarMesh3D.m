@@ -141,6 +141,12 @@ function checkReport = fcn_AnimateCar3D_checkCarMesh3D(options)
 %   % * Header only (W004): the demo script no longer sets
 %   %   % MATLABFLAG_ANIMATECAR3D_CARMESH3D_ROOT (it clears it, since
 %   %   % CarMesh3D is now an installed release); no change to the code
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_AnimateCar3D_checkCarMesh3D
+%   % * fcn_CarMesh3D_plotScene's GroundColor option in the contract (used
+%   %   % by fcn_AnimateCar3D_playScenario since 2026_11_20, and now by
+%   %   % fcn_AnimateCar3D_startScenario, but never listed)
 
 % TO-DO:
 %
@@ -411,7 +417,7 @@ functionList = {
     'fcn_CarMesh3D_saveMotionCSV',          2, {'BodyRoll','BodyPitch','BodyHeave','WheelLift','Signals','FigNum'}
     'fcn_CarMesh3D_fillTrajectory',         0, {'Path','Waypoints','Speed','Duration','SampleTime','StartPose','VehicleSpec','WheelSlip','FigNum'}
     'fcn_CarMesh3D_calcAckermannSteering',  3, {'AckermannFraction','FigNum'}
-    'fcn_CarMesh3D_plotScene',              0, {'GroundExtent','GridSpacing','Cubes','PathXY','TimeOfDay','FigNum'}
+    'fcn_CarMesh3D_plotScene',              0, {'GroundExtent','GridSpacing','GroundColor','Cubes','PathXY','TimeOfDay','FigNum'}
     'fcn_CarMesh3D_fillCameraSettings',     0, {'Mode','Position','PositionFrame','Target','TargetFrame','FieldOfView','FigNum'}
     'fcn_CarMesh3D_updateCamera',           2, {'Time','AxesHandle','FlagFollowHeight','FigNum'}
     'fcn_CarMesh3D_saveGifFrame',           3, {'DelayTime','FigNum'}
