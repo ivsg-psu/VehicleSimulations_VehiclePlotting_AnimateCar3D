@@ -25,6 +25,10 @@
 %   % demo menu (template v1.4 migration, W001). What it draws is
 %   % unchanged. Files are found from the repo root, not the current
 %   % folder; GIF saving is off by default (flagSaveGifs)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The car is the demo car from fcn_AnimateCar3D_fillDemoMeshIDs (the
+%   % 2009 Honda Fit Sport) instead of the 2013 Prius (W016, D018)
 
 % TO-DO:
 %
@@ -37,6 +41,11 @@
 % Save the animation as a GIF in the Images folder? (true rewrites the
 % README's committed GIF)
 flagSaveGifs = false;
+% (a script that remakes all the README's GIFs turns saving on by setting
+% the environment variable MATLABFLAG_ANIMATECAR3D_SAVE_GIFS to '1')
+if strcmp(getenv('MATLABFLAG_ANIMATECAR3D_SAVE_GIFS'), '1')
+    flagSaveGifs = true;
+end
 
 %% Check that this repo is set up
 if ~exist('fcn_AnimateCar3D_playScene','file') || ~exist('fcn_CarMesh3D_plotVehicle','file')
@@ -51,7 +60,8 @@ repoRoot = fileparts(fileparts(mfilename('fullpath')));   % this script is in <r
 % made for a largest size on screen, down to a box). Figure 2 shows them.
 % ('box' is a plain box: for static objects, and for vehicles known only
 % by their size)
-meshSet = fcn_AnimateCar3D_loadMeshes({'2013_Toyota_Prius_Four','2014_Ford_TransitConnect_XLTCargoLWB','box'}, FigNum=2);
+demoMeshIDs = fcn_AnimateCar3D_fillDemoMeshIDs();   % the demo car (the Fit) and van
+meshSet = fcn_AnimateCar3D_loadMeshes({demoMeshIDs.Car, demoMeshIDs.Van, 'box'}, FigNum=2);
 
 
 %% One vehicle splitting into ten decision branches
@@ -61,10 +71,10 @@ meshSet = fcn_AnimateCar3D_loadMeshes({'2013_Toyota_Prius_Four','2014_Ford_Trans
 % the ground traces each path. The scene player draws whatever the
 % display list holds at each step: here the list is built directly from
 % the motions (later, the selector will build it).
-priusID = '2013_Toyota_Prius_Four';
-priusSpec = meshSet.(matlab.lang.makeValidName(priusID)).Full.VehicleSpec;
+carID = demoMeshIDs.Car;
+carSpec = meshSet.(matlab.lang.makeValidName(carID)).Full.VehicleSpec;
 branchMotions = fcn_AnimateCar3D_fillBranchMotions(NumBranches=10, SplitTime=2, Duration=6, ...
-    Speed=8, MaxCurvature=1/16, VehicleSpec=priusSpec, FigNum=3);
+    Speed=8, MaxCurvature=1/16, VehicleSpec=carSpec, FigNum=3);
 chosenBranch = 4;
 Nbranches = numel(branchMotions.Branches);
 fraction = linspace(0,1,Nbranches)';
@@ -95,7 +105,7 @@ for ith_step = 1:numel(timeSteps)
         % Before the split: only the ego vehicle
         parent = branchMotions.Parent;
         row = find(parent.Time <= t + 1e-9, 1, 'last');
-        displayList = fcn_AnimateCar3D_fillDisplayList(Time=t, Instance=parent.Instance, MeshID=priusID, ...
+        displayList = fcn_AnimateCar3D_fillDisplayList(Time=t, Instance=parent.Instance, MeshID=carID, ...
             Pose=parent.Pose(row,:), WheelSpin=parent.WheelSpin(row,:), SteerAngle=parent.SteerAngle(row,:));
     else
         % After the split: every branch, at the same time
@@ -104,7 +114,7 @@ for ith_step = 1:numel(timeSteps)
         poses = cell2mat(arrayfun(@(b) b.Pose(row,:), branches, 'UniformOutput', false));
         spins = cell2mat(arrayfun(@(b) b.WheelSpin(row,:), branches, 'UniformOutput', false));
         steers = cell2mat(arrayfun(@(b) b.SteerAngle(row,:), branches, 'UniformOutput', false));
-        displayList = fcn_AnimateCar3D_fillDisplayList(Time=t, Instance={branches.Instance}, MeshID=priusID, ...
+        displayList = fcn_AnimateCar3D_fillDisplayList(Time=t, Instance={branches.Instance}, MeshID=carID, ...
             Pose=poses, WheelSpin=spins, SteerAngle=steers, Color=branchColors, Alpha=branchAlpha);
 
         % Path lines on the ground (drawn by this script for now)

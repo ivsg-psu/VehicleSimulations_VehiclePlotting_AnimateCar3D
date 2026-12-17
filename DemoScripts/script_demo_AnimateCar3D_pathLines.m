@@ -24,6 +24,10 @@
 %   % (template v1.4 migration, W001). What it draws is unchanged. It
 %   % loads its own meshes; files are found from the repo root, not the
 %   % current folder; GIF saving is off by default (flagSaveGifs)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The ego is the demo car from fcn_AnimateCar3D_fillDemoMeshIDs (the
+%   % 2009 Honda Fit Sport) instead of the 2013 Prius (W016, D018)
 
 % TO-DO:
 %
@@ -36,6 +40,11 @@
 % Save the animation as a GIF in the Images folder? (true rewrites the
 % README's committed GIF)
 flagSaveGifs = false;
+% (a script that remakes all the README's GIFs turns saving on by setting
+% the environment variable MATLABFLAG_ANIMATECAR3D_SAVE_GIFS to '1')
+if strcmp(getenv('MATLABFLAG_ANIMATECAR3D_SAVE_GIFS'), '1')
+    flagSaveGifs = true;
+end
 
 %% Check that this repo is set up
 if ~exist('fcn_AnimateCar3D_playScene','file') || ~exist('fcn_CarMesh3D_plotVehicle','file')
@@ -44,9 +53,10 @@ end
 repoRoot = fileparts(fileparts(mfilename('fullpath')));   % this script is in <repo>/DemoScripts
 
 %% The vehicle meshes, with their detail levels
-priusID = '2013_Toyota_Prius_Four';
-vanID = '2014_Ford_TransitConnect_XLTCargoLWB';
-meshSet = fcn_AnimateCar3D_loadMeshes({priusID, vanID, 'box'}, FigNum=-1);
+demoMeshIDs = fcn_AnimateCar3D_fillDemoMeshIDs();   % the demo car (the Fit) and van
+carID = demoMeshIDs.Car;
+vanID = demoMeshIDs.Van;
+meshSet = fcn_AnimateCar3D_loadMeshes({carID, vanID, 'box'}, FigNum=-1);
 
 
 %% Path lines: the defaults, and some options
@@ -79,7 +89,7 @@ for ith_branch = 1:3
         'Pose',[22+10*branchTime, branchY{ith_branch}, atan2(gradient(branchY{ith_branch}, branchTime), 10*ones(size(branchTime)))]); %#ok<SAGROW>
 end
 pathRows = struct('instance',{'ego','van','van_branch1','van_branch2','van_branch3'}, ...
-    'role',{'ego','confederate','confederate','confederate','confederate'}, 'meshID',{priusID,vanID,vanID,vanID,vanID}, ...
+    'role',{'ego','confederate','confederate','confederate','confederate'}, 'meshID',{carID,vanID,vanID,vanID,vanID}, ...
     'branchOf',{'','','van','van','van'}, 'branchID',{0,0,1,2,3});
 catalog = fcn_AnimateCar3D_buildCatalog(fcn_AnimateCar3D_loadSceneList(pathRows), Motions=pathMotions);
 markerStyles = {{'Marker','o','MarkerSize',8}, {'Marker','s','MarkerSize',12,'Color',[0.8 0 0.8],'MarkerFaceColor',[0.8 0 0.8]}};

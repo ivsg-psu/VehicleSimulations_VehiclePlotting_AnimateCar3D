@@ -25,6 +25,10 @@
 %   % (template v1.4 migration, W001). What it draws is unchanged. It
 %   % loads its own meshes; files are found from the repo root, not the
 %   % current folder; GIF saving is off by default (flagSaveGifs)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The ego is the demo car from fcn_AnimateCar3D_fillDemoMeshIDs (the
+%   % 2009 Honda Fit Sport) instead of the 2013 Prius (W016, D018)
 
 % TO-DO:
 %
@@ -37,6 +41,11 @@
 % Save the animation as a GIF in the Images folder? (true rewrites the
 % README's committed GIF)
 flagSaveGifs = false;
+% (a script that remakes all the README's GIFs turns saving on by setting
+% the environment variable MATLABFLAG_ANIMATECAR3D_SAVE_GIFS to '1')
+if strcmp(getenv('MATLABFLAG_ANIMATECAR3D_SAVE_GIFS'), '1')
+    flagSaveGifs = true;
+end
 
 %% Check that this repo is set up
 if ~exist('fcn_AnimateCar3D_playScene','file') || ~exist('fcn_CarMesh3D_plotVehicle','file')
@@ -45,9 +54,10 @@ end
 repoRoot = fileparts(fileparts(mfilename('fullpath')));   % this script is in <repo>/DemoScripts
 
 %% The vehicle meshes, with their detail levels
-priusID = '2013_Toyota_Prius_Four';
-meshSet = fcn_AnimateCar3D_loadMeshes({priusID, 'box'}, FigNum=-1);
-priusSpec = meshSet.(matlab.lang.makeValidName(priusID)).Full.VehicleSpec;
+demoMeshIDs = fcn_AnimateCar3D_fillDemoMeshIDs();   % the demo car (the Fit)
+carID = demoMeshIDs.Car;
+meshSet = fcn_AnimateCar3D_loadMeshes({carID, 'box'}, FigNum=-1);
+carSpec = meshSet.(matlab.lang.makeValidName(carID)).Full.VehicleSpec;
 
 
 %% Pedestrians and a moving item: a crosswalk and a parking gate
@@ -61,14 +71,14 @@ priusSpec = meshSet.(matlab.lang.makeValidName(priusID)).Full.VehicleSpec;
 dt = 0.1;
 egoSpeed = @(t) 10*(t<1.5) + max(0, 10-(10/3)*(t-1.5)).*(t>=1.5 & t<4.5) + ...
     min(10, 2.5*max(0,t-6.5)).*(t>=6.5);
-egoGate = fcn_INTERNAL_integrateMotion('ego', (0:dt:16)', [0 -1.8 0], 0, egoSpeed, @(t) 0*t, priusSpec);
+egoGate = fcn_INTERNAL_integrateMotion('ego', (0:dt:16)', [0 -1.8 0], 0, egoSpeed, @(t) 0*t, carSpec);
 
 % The pedestrians: from the south sidewalk to the north one (and one the
 % other way), each starting at its own time
 walkerColors = [0.80 0.20 0.20; 0.20 0.55 0.25; 0.95 0.75 0.10; 0.45 0.25 0.65; 0.10 0.45 0.75; 0.90 0.45 0.15; 0.30 0.30 0.30];
 walkerStarts = [0 0.4 0.9 1.3 1.6 2.0 0.2];
 walkerX = [36.4 37.6 36.9 38.2 37.2 36.6 38.0];
-gateRows = struct('instance','ego', 'role','ego', 'meshID',priusID, 'color',[0.05 0.2 0.6], 'timeOffset',0, 'height',NaN);
+gateRows = struct('instance','ego', 'role','ego', 'meshID',carID, 'color',[0.05 0.2 0.6], 'timeOffset',0, 'height',NaN);
 gateMotions = {struct('Instance','ego', 'Time',egoGate.Time, 'Pose',egoGate.Pose, 'WheelSpin',egoGate.WheelSpin, ...
     'SteerAngle',egoGate.SteerAngle, 'Signals',egoGate.Signals)};      % a cell array: each motion has only its own fields
 for ith_walker = 1:numel(walkerStarts)

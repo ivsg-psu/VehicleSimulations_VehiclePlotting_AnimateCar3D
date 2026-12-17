@@ -70,7 +70,9 @@ fcn_AnimateCar3D_playScenario(scenario);                          % the whole an
 | 7 | `script_demo_AnimateCar3D_pathLines` | Path lines: the defaults, and some options |
 | 8 | `script_demo_AnimateCar3D_frameRate` | How fast the player draws dense traffic ([Frame rate](#frame-rate)) |
 
-The demos do not save their GIFs or results unless asked: each script has a `flagSaveGifs` (or `flagSaveResults`) setting at its top, off by default, so running a demo never rewrites the pictures in this README.
+Every car in the demos and examples is the 2009 Honda Fit Sport, a validated CarMesh3D mesh; vans are the 2014 Ford Transit Connect. Both are set in one place, `fcn_AnimateCar3D_fillDemoMeshIDs`. (The frame-rate test keeps the 2013 Prius, so its timings stay comparable with earlier runs.)
+
+The demos do not save their GIFs or results unless asked: each script has a `flagSaveGifs` (or `flagSaveResults`) setting at its top, off by default, so running a demo never rewrites the pictures in this README. To remake all the README's GIFs at once, set `setenv('MATLABFLAG_ANIMATECAR3D_SAVE_GIFS','1')` before running the demos (and `''` afterwards).
 
 ### Dependencies
 
@@ -112,7 +114,7 @@ Four functions draw a scene step by step. The display list is the only thing the
 | `fcn_AnimateCar3D_fillBranchMotions` | Test motions: a parent vehicle that splits into decision branches partway through |
 
 ```matlab
-meshSet = fcn_AnimateCar3D_loadMeshes({'2013_Toyota_Prius_Four','2014_Ford_TransitConnect_XLTCargoLWB'});
+meshSet = fcn_AnimateCar3D_loadMeshes({'2009_Honda_Fit_Sport','2014_Ford_TransitConnect_XLTCargoLWB'});
 fcn_CarMesh3D_plotScene(GroundExtent=[-50 150 -40 40], FigNum=1);     % the scene first
 playerState = [];
 for k = 1:K
@@ -196,7 +198,7 @@ The full pipeline, as in [The planned workflow](#the-planned-workflow):
 sceneList   = fcn_AnimateCar3D_loadSceneList('Data/myScene.csv');            % what each object is
 staticScene = fcn_AnimateCar3D_loadStaticScene('Data/staticScene_cubeGrid.csv');
 catalog     = fcn_AnimateCar3D_buildCatalog(sceneList, Motions=motions, StaticScene=staticScene);
-meshSet     = fcn_AnimateCar3D_loadMeshes({'2013_Toyota_Prius_Four','box'});
+meshSet     = fcn_AnimateCar3D_loadMeshes({'2009_Honda_Fit_Sport','box'});
 criteria    = fcn_AnimateCar3D_fillDisplayCriteria();                          % follow the camera's view
 fcn_CarMesh3D_plotScene(GroundExtent=[-100 300 -80 80], FigNum=1);
 
@@ -307,7 +309,7 @@ In live use, the scene is not known in advance: a simulator (or a vehicle) write
 
 ```matlab
 liveFolder = 'C:\myRun\live';
-meshSet = fcn_AnimateCar3D_loadMeshes({'2013_Toyota_Prius_Four','box','pedestrian'});
+meshSet = fcn_AnimateCar3D_loadMeshes({'2009_Honda_Fit_Sport','box','pedestrian'});
 fcn_AnimateCar3D_playLive(liveFolder, meshSet, GifFile='myRun.gif');   % runs until no new data comes for 10 s
 ```
 
