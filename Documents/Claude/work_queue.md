@@ -1,5 +1,5 @@
 # Work queue: AnimateCar3D
-**ID ledger: next W019 · Q022 · S001 · D027 · T002 · B001 · L001 · R001**
+**ID ledger: next W023 · Q028 · S001 · D033 · T003 · B001 · L002 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md). The start-up hook shows each card down to "Item notes"; keep what an agent must see at start above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -8,290 +8,303 @@
 - **G3 AnimateCar3D takes its libraries only as clean releases, and leaves vehicle-dynamics estimates to VDClass.** Done when: CarMesh3D and VDClass come in as releases with no Claude files in them, and body pitch and roll come from VDClass.
 
 ## Names
-- **Fit**: CarMesh3D's validated mesh of a 2009 Honda Fit Sport (vehicle ID `2009_Honda_Fit_Sport`), now the car in every demo except the frame-rate test.
-- **sample car**: CarMesh3D's built-in, box-like simple car (`'sample'`), the old demo car.
+- **Fit**: CarMesh3D's validated mesh of a 2009 Honda Fit Sport (vehicle ID `2009_Honda_Fit_Sport`), the car in every demo except the frame-rate test.
 - **menu demo**: one of the eight demos in `DemoScripts/` that the main demo's menu runs.
+- **panel navigator**: `fcn_AnimateCar3D_demoPanels` (copied from Templates v1.6): each demo is a list of panels with play, pause, step and next-panel buttons.
 - **assertion-evidence style**: each step's title states a claim and its figure shows the evidence for it (as in VDClass's demos).
-- **MRG1, MRG2**: merge requests posted in the chat. MRG2 is branch `claude/2026-12-11-AnimateCar3D-hondaFit`, which also holds MRG1's commits, so merging MRG2 alone brings in both.
+- **the panels branch**: `claude/2026-12-17-AnimateCar3D-demoPanels`, holding the 2026-12-17 night's work (MRG3 when posted).
+- **the night**: the unattended run of 2026-12-17 (D028), paused for memory at 06:26, stopped at about 09:52 (Q026 C).
 - **Claude files**: a repo's `CLAUDE.md`, `.claude/` and `Documents/Claude/`; in a library installed under `Utilities/` they could be taken for this repo's rules.
 - **VDClass**: IVSG's vehicle-dynamics library (a related repo).
 - **contract check**: `fcn_AnimateCar3D_checkCarMesh3D`, which checks that the installed CarMesh3D still has everything AnimateCar3D uses.
 
 ## Priorities
-*As of: 2026-12-15 02:03*
+*As of: 2026-12-17 11:59. Order set for Sean's review of 2026-12-17 (renumbered). Cards #1-#3 can run unattended; #4 is Sean's.*
 
-### #1 Every car in the demos and README GIFs is the Fit
-*The switch from the sample car and the Prius is done, tested and pushed on MRG2's branch; only Sean's review and merge are left.*
-- **Status:** Now
-- **Goal:** G1
-- **What:** All demos and examples use the Fit for every car (vans and boxes stay); the 19 README GIFs are remade with it.
-- **Why:** The sample car looks like a box and misrepresents what AnimateCar3D is for; the Fit is validated and far closer to the goal (Sean, D018).
-- **How:** One function, `fcn_AnimateCar3D_fillDemoMeshIDs`, names the demo car and van; every demo takes them from it. The frame-rate test keeps the Prius so its timings stay comparable (D019).
-- **Then:** Sean merges; the README on main shows the Fit.
-- **Next by:** Sean
-- **Next:** Review and merge MRG2 (the GIFs in the pull request's Files changed tab show how the Fit looks).
-- **Sean's part:** Light: look at the GIFs and merge, about 15 min.
-- **Duration:** Claude 0 min, Sean 15 min
-- **Can start:** now
-- **As of:** 2026-12-15 01:58
-- **ID:** W016
-
-### #2 AnimateCar3D's body pitch and roll come from VDClass's helper
-*The helper was moved into VDClass (in its release VDClass_2026_12_11); AnimateCar3D still uses its own copy of the formula.*
-- **Status:** Blocked
-- **Goal:** G3
-- **What:** `fcn_AnimateCar3D_fillPathMotion` calls VDClass's `fcn_VD_calcBodyPitchRollFromAccel`; VDClass goes into `dependencies.json`; the contract check gains it.
-- **Why:** Sean wants VDClass to own every vehicle-dynamics estimate, approximations included (D017), so the formula lives in one place.
-- **How:** Pass SmoothTime = (number of rows smoothed) times the median time step, so the smoothing window stays exactly as now; keep the local acceleration for the brake lights. Then all tests and demos hidden.
-- **Then:** A merge request to Sean.
-- **Next by:** VDClass
-- **Next:** Once VDClass has a release without Claude files (card #3), install it and make the change on a new branch.
-- **Sean's part:** Light: review and merge, about 10 min.
-- **Duration:** Claude 1 h, Sean 10 min
-- **Can start:** when card #3 is done
-- **Waits on:** VDClass: a release whose zip leaves out its Claude files (card #3, W017).
-- **As of:** 2026-12-15 01:58
-- **ID:** W015
-
-### #3 VDClass's releases install without its Claude files
-*AnimateCar3D asked VDClass to leave its Claude files out of release zips, as CarMesh3D and DebugTools do.*
-- **Status:** Blocked
-- **Goal:** G3
-- **What:** VDClass adds a root `.gitattributes` that leaves its Claude files out of release zips, and makes a new release.
-- **Why:** The installer unzips a library into `Utilities/`, where VDClass's `CLAUDE.md` could be taken for AnimateCar3D's rules (the problem CarMesh3D had, W014).
-- **How:** A change request to VDClass, `REQ_AnimateCar3D_W017`, sent 2026-12-11 02:58.
-- **Then:** Card #2 can start.
-- **Next by:** VDClass
-- **Next:** VDClass's receipt names a release made after the fix; Claude then checks the installed copy has no Claude files.
-- **Sean's part:** Unattended: nothing.
-- **Duration:** Claude 10 min, Sean 0 min
-- **Can start:** now
-- **Waits on:** VDClass's receipt with Done and a release name.
-- **As of:** 2026-12-15 01:58
-- **ID:** W017
-
-### #4 Every menu demo is retold in the narrated assertion-evidence style
-*Sean tried the demo menu and found changes needed in each demo (cards #5 to #12); each is folded in when its demo is retold, one demo at a time.*
+### #1 Demo 5 (liveFolder) works in the panel navigator, and is checked
+*The night's builder started it; its notes stop at the design, so the script's state is unknown. Not committed.*
 - **Status:** Now
 - **Goal:** G2
-- **What:** Each menu demo is reworked to tell its story step by step, with one design doc per demo (as VDClass does).
-- **Why:** The demos are how researchers learn AnimateCar3D; Sean wants each one clear and reviewed (D014).
-- **How:** One demo end to end at a time: list its changes with Sean, retell it, write its design doc, Sean reviews.
-- **Then:** The next demo, in menu order.
-- **Next by:** Sean
-- **Next:** With Claude, list the changes wanted in demo 1, examples (card #5).
-- **Sean's part:** Heavy: list the changes and review each demo, about 30 min per demo.
-- **Duration:** Claude 2 h per demo, Sean 30 min per demo
+- **What:** Finish `DemoScripts/script_demo_AnimateCar3D_liveFolder.m` as panels, write `Documents/Documentation_AnimateCar3D_DemoExplanation_liveFolder.md` (missing), keep `Images/DemoExplanation_liveFolder_lastPanel.png` current, then an independent check and a commit.
+- **Why:** The last two menu demos still use the old format; the menu mixes formats until they are done.
+- **How:** Read the builder's notes (`Project_AnimateCar3D\scratch\night_2026-12-17\liveFolder_notes.md`, 13 claims of the old demo). Live data only moves forward: forward-only animation is allowed if the demo says so. The watched folder stays in tempdir. One MATLAB at a time; no command forms that prompt (L001).
+- **Then:** Card #3.
+- **Next by:** Claude
+- **Next:** Read the uncommitted script, finish it, check it.
+- **Sean's part:** Unattended: nothing until T002.
+- **Duration:** Claude 2 h, Sean 0 min
 - **Can start:** now
-- **As of:** 2026-12-15 01:58
-- **ID:** W002
-
-### #5 Menu demo 1 (examples) has the changes Sean wants
-*Part of card #4; the first demo to be retold.*
-- **Status:** Now
-- **Goal:** G2
-- **What:** Sean's changes to `script_demo_AnimateCar3D_examples`, written down with Sean, made and reviewed.
-- **Why:** Sean's try of the demo menu (T001) found changes needed in this demo (D011).
-- **How:** Inside card #4, when this demo is retold.
-- **Then:** Card #6.
-- **Next by:** Sean
-- **Next:** With Claude, list what should change in this demo.
-- **Sean's part:** Heavy: list the changes and review, about 30 min.
-- **Duration:** Claude 2 h, Sean 30 min
-- **Can start:** now
-- **As of:** 2026-12-15 01:58
-- **ID:** W005
-
-### #6 Menu demo 2 (branching) has the changes Sean wants
-*Part of card #4. Seen in its GIF: the first frame (t = 0) shows no vehicle; the car appears later.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** Sean's changes to `script_demo_AnimateCar3D_branching`, written down with Sean, made and reviewed.
-- **Why:** Sean's try of the demo menu (T001) found changes needed in this demo (D011).
-- **How:** Inside card #4, when this demo is retold.
-- **Then:** Card #7.
-- **Next by:** Sean
-- **Next:** With Claude, list what should change in this demo.
-- **Sean's part:** Heavy: list the changes and review, about 30 min.
-- **Duration:** Claude 2 h, Sean 30 min
-- **Can start:** after card #5
-- **Waits on:** card #5 (one demo at a time, D014).
-- **As of:** 2026-12-15 01:58
-- **ID:** W006
-
-### #7 Menu demo 3 (confederate) has the changes Sean wants
-*Part of card #4.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** Sean's changes to `script_demo_AnimateCar3D_confederate`, written down with Sean, made and reviewed.
-- **Why:** Sean's try of the demo menu (T001) found changes needed in this demo (D011).
-- **How:** Inside card #4, when this demo is retold.
-- **Then:** Card #8.
-- **Next by:** Sean
-- **Next:** With Claude, list what should change in this demo.
-- **Sean's part:** Heavy: list the changes and review, about 30 min.
-- **Duration:** Claude 2 h, Sean 30 min
-- **Can start:** after card #6
-- **Waits on:** card #6 (one demo at a time, D014).
-- **As of:** 2026-12-15 01:58
-- **ID:** W007
-
-### #8 Menu demo 4 (denseTraffic) has the changes Sean wants
-*Part of card #4.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** Sean's changes to `script_demo_AnimateCar3D_denseTraffic`, written down with Sean, made and reviewed.
-- **Why:** Sean's try of the demo menu (T001) found changes needed in this demo (D011).
-- **How:** Inside card #4, when this demo is retold.
-- **Then:** Card #9.
-- **Next by:** Sean
-- **Next:** With Claude, list what should change in this demo.
-- **Sean's part:** Heavy: list the changes and review, about 30 min.
-- **Duration:** Claude 2 h, Sean 30 min
-- **Can start:** after card #7
-- **Waits on:** card #7 (one demo at a time, D014).
-- **As of:** 2026-12-15 01:58
-- **ID:** W008
-
-### #9 Menu demo 5 (liveFolder) has the changes Sean wants
-*Part of card #4.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** Sean's changes to `script_demo_AnimateCar3D_liveFolder`, written down with Sean, made and reviewed.
-- **Why:** Sean's try of the demo menu (T001) found changes needed in this demo (D011).
-- **How:** Inside card #4, when this demo is retold.
-- **Then:** Card #10.
-- **Next by:** Sean
-- **Next:** With Claude, list what should change in this demo.
-- **Sean's part:** Heavy: list the changes and review, about 30 min.
-- **Duration:** Claude 2 h, Sean 30 min
-- **Can start:** after card #8
-- **Waits on:** card #8 (one demo at a time, D014).
-- **As of:** 2026-12-15 01:58
+- **As of:** 2026-12-17 11:59
 - **ID:** W009
 
-### #10 Menu demo 6 (pedestriansGate) has the changes Sean wants
-*Part of card #4.*
-- **Status:** Waiting
+### #2 Demo 8 (frameRate) works in the panel navigator, and is checked
+*Same state as card #1: design written (7 panels), script not finished or checked. Not committed. It keeps the Prius (D019).*
+- **Status:** Now
 - **Goal:** G2
-- **What:** Sean's changes to `script_demo_AnimateCar3D_pedestriansGate`, written down with Sean, made and reviewed.
-- **Why:** Sean's try of the demo menu (T001) found changes needed in this demo (D011).
-- **How:** Inside card #4, when this demo is retold.
-- **Then:** Card #11.
-- **Next by:** Sean
-- **Next:** With Claude, list what should change in this demo.
-- **Sean's part:** Heavy: list the changes and review, about 30 min.
-- **Duration:** Claude 2 h, Sean 30 min
-- **Can start:** after card #9
-- **Waits on:** card #9 (one demo at a time, D014).
-- **As of:** 2026-12-15 01:58
-- **ID:** W010
-
-### #11 Menu demo 7 (pathLines) has the changes Sean wants
-*Part of card #4.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** Sean's changes to `script_demo_AnimateCar3D_pathLines`, written down with Sean, made and reviewed.
-- **Why:** Sean's try of the demo menu (T001) found changes needed in this demo (D011).
-- **How:** Inside card #4, when this demo is retold.
-- **Then:** Card #12.
-- **Next by:** Sean
-- **Next:** With Claude, list what should change in this demo.
-- **Sean's part:** Heavy: list the changes and review, about 30 min.
-- **Duration:** Claude 2 h, Sean 30 min
-- **Can start:** after card #10
-- **Waits on:** card #10 (one demo at a time, D014).
-- **As of:** 2026-12-15 01:58
-- **ID:** W011
-
-### #12 Menu demo 8 (frameRate) has the changes Sean wants
-*Part of card #4; the last demo. It keeps the Prius (D019).*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** Sean's changes to `script_demo_AnimateCar3D_frameRate`, written down with Sean, made and reviewed.
-- **Why:** Sean's try of the demo menu (T001) found changes needed in this demo (D011).
-- **How:** Inside card #4, when this demo is retold.
-- **Then:** Card #4 is done.
-- **Next by:** Sean
-- **Next:** With Claude, list what should change in this demo.
-- **Sean's part:** Heavy: list the changes and review, about 30 min.
-- **Duration:** Claude 2 h, Sean 30 min
-- **Can start:** after card #11
-- **Waits on:** card #11 (one demo at a time, D014).
-- **As of:** 2026-12-15 01:58
+- **What:** Finish `DemoScripts/script_demo_AnimateCar3D_frameRate.m` as panels, write `Documents/Documentation_AnimateCar3D_DemoExplanation_frameRate.md` (missing), check, commit.
+- **Why:** As card #1.
+- **How:** The builder's notes (`frameRate_notes.md`) list 9 claims and a 7-panel design. The timings must still be measured the same way as before, outside the navigator's own drawing, so the reported steps per second keep their meaning.
+- **Then:** Card #3.
+- **Next by:** Claude
+- **Next:** Read the uncommitted script, finish it, check it.
+- **Sean's part:** Unattended: nothing until T002.
+- **Duration:** Claude 2 h, Sean 0 min
+- **Can start:** now
+- **As of:** 2026-12-17 11:59
 - **ID:** W012
 
-### #13 AnimateCar3D's own releases leave out its Claude files
-*Done on MRG2's branch; waiting on the merge.*
-- **Status:** Now
-- **Goal:** G3
-- **What:** A root `.gitattributes` with export-ignore for `CLAUDE.md`, `.claude` and `Documents/Claude`.
-- **Why:** If another repo ever installs AnimateCar3D, its Claude files must not land in that repo's `Utilities/` (the W014 problem).
-- **How:** A copy of DebugTools' file, committed in 1af1b6c (not checked with `git check-attr`, which would prompt).
-- **Then:** Nothing more.
-- **Next by:** Sean
-- **Next:** Merge MRG2 (it carries this change).
-- **Sean's part:** Light: part of the MRG2 merge, about 2 min.
-- **Duration:** Claude 0 min, Sean 2 min
-- **Can start:** now
-- **As of:** 2026-12-15 01:58
-- **ID:** W018
-
-### #14 Three function headers describe the code as it is now
-*Header-only fixes, tested and pushed; waiting on the merge.*
-- **Status:** Blocked
+### #3 The whole demo set passes together, and its docs match it
+*The night stopped before its integrate step: no full run of the changed tests and the menu was made with everything together.*
+- **Status:** Waiting
 - **Goal:** G1
-- **What:** Stale header text fixed in `fcn_AnimateCar3D_checkCarMesh3D`, `fcn_AnimateCar3D_fillExampleScenario` and `fcn_AnimateCar3D_playScenario`, each with a revision entry.
-- **Why:** Headers are what users read first; stale text misleads them (D012: headers only, no code change).
-- **How:** Committed in d2f536f on MRG1's branch; its tests pass.
-- **Then:** Nothing more.
+- **What:** (a) Hidden run of every changed function's test, the contract check, and the main demo through the menu for all 8 demos. (b) The menu's time estimates in `demoList` (several say "about 30 s"; the demos now take 35 s to a minute). (c) `CLAUDE.md` Commands bullet and README "Getting started" step 4 for the figure menu (texts in `menu_notes.md`). (d) The main demo's template version lines (still v1.4). (e) Push the panels branch and post MRG3.
+- **Why:** Each piece passed alone; nothing has shown they pass together.
+- **How:** One MATLAB at a time, short runs, no prompting command forms (L001). Not `fcn_DebugTools_testRepoForRelease` (hours).
+- **Then:** Card #4.
+- **Next by:** Claude
+- **Next:** After cards #1 and #2.
+- **Sean's part:** Unattended: nothing.
+- **Duration:** Claude 1 h, Sean 0 min
+- **Can start:** after cards #1 and #2 (parts b-d now)
+- **Waits on:** cards #1, #2
+- **As of:** 2026-12-17 11:59
+- **ID:** W019
+
+### #4 Sean watches every demo on screen and judges it (T002)
+*All checks so far were hidden; nobody has seen the panel demos run on a screen.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** T002: Sean runs `script_demo_AnimateCar3D` and plays each demo, judging look, pace, order of panels and narration, and answers each demo's open sub-items (cards #6-#11).
+- **Why:** The content changes of the night were Claude's judgement (D024); only Sean can accept them. Hidden pictures cannot be trusted for see-through cars (branching panel 3).
+- **How:** One demo at a time, with that demo's card open; Sean's answers become fixes on that card.
+- **Then:** Cards #6-#11 fixes, then card #12 (merge).
 - **Next by:** Sean
-- **Next:** Merge MRG2 (it carries MRG1's commits).
-- **Sean's part:** Light: part of the MRG2 merge, about 2 min.
-- **Duration:** Claude 0 min, Sean 2 min
+- **Next:** After card #3, or now for the 6 committed demos (1, 2, 3, 4, 6, 7).
+- **Sean's part:** Heavy: about 10 min per demo, 80 min in all.
+- **Duration:** Claude 0 min, Sean 80 min
+- **Can start:** now (6 demos), after card #3 (all 8)
+- **As of:** 2026-12-17 11:59
+- **ID:** T002
+
+### #5 Every menu demo is retold in the narrated assertion-evidence style
+*Umbrella for cards #1, #2 and #6-#11. Done for 6 of 8 demos on the panels branch (committed 2026-12-17), each with an explanation file; demos 5 and 8 are cards #1-#2.*
+- **Status:** Now
+- **Goal:** G2
+- **What:** Each menu demo told step by step in the panel navigator, with one explanation file per demo.
+- **Why:** The demos are how researchers learn AnimateCar3D (D014); D023: the panel format is the first goal.
+- **How:** The night (D024) replaced "one demo at a time with Sean" by "all at once, Sean reviews after".
+- **Then:** G2 is done when Sean has reviewed all eight (card #4) and the fixes are in.
+- **Next by:** Claude
+- **Next:** Cards #1 and #2.
+- **Sean's part:** Heavy: card #4.
+- **Duration:** Claude 0 min beyond the sub-cards, Sean 0 min
 - **Can start:** now
-- **Waits on:** Sean's merge of MRG2.
-- **As of:** 2026-12-15 01:58
-- **ID:** W004
+- **As of:** 2026-12-17 11:59
+- **ID:** W002
+
+### #6 Demo 1 (examples): Sean's open sub-items
+*Committed 8787c5b; checked hidden, all passed (median 0.09 s per step).*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** Open sub-items from the check: (a) examples 7 and 8 have their only mark at 0.3 s, of little use (drop marks in the first second?); (b) the centerline-option lines are blue and orange, the same colors that mean ego and other road users on the goal and summary tiles; (c) panel 2 says the camera is "behind and to its right", not confirmed in the snapshots.
+- **Why:** Content changed by Claude's judgement (D024).
+- **How:** Sean answers in T002; Claude makes the fixes.
+- **Then:** Card #12.
+- **Next by:** Sean
+- **Next:** T002, demo 1.
+- **Sean's part:** Light: answer 3 sub-items, 5 min.
+- **Duration:** Claude 30 min, Sean 5 min
+- **Can start:** now
+- **As of:** 2026-12-17 11:59
+- **ID:** W005
+
+### #7 Demo 2 (branching): Sean's open sub-items
+*Committed 32bcc9c; checked hidden, all passed; every car in view at all 61 steps.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** (a) panel 3 after the split has never been seen on screen (hidden exports draw see-through cars as dots); (b) the title says "ten" in words, so changing `numBranches` leaves it wrong; (c) the tiles hard-code the navigator's 170 px control strip; (d) panel 1's narration wraps to about 6 lines and squeezes the top view; (e) the detail-levels figure was cut (reason in the script): keep cut?; (f) the old GIF's first frame showed no vehicle: check the new one.
+- **Why:** As card #6.
+- **How:** As card #6.
+- **Then:** Card #12.
+- **Next by:** Sean
+- **Next:** T002, demo 2.
+- **Sean's part:** Light: 6 sub-items, 10 min.
+- **Duration:** Claude 30 min, Sean 10 min
+- **Can start:** now
+- **As of:** 2026-12-17 11:59
+- **ID:** W006
+
+### #8 Demo 3 (confederate): Sean's open sub-items
+*Committed 7c98a5e; checked hidden, all passed after two fixes (stop time 4.7 s; "real time" removed).*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** (a) plays slower than real time after the splits (0.27 s per 0.1 s step, max 0.75 s); (b) panel 2's claim (eight rows of one scene list) is shown by a view with only 2 vehicles: weak evidence; (c) branch speeds at the split time are those of the next step; (d) one drawing function per panel kind instead of the template's single drawScene.
+- **Why:** As card #6.
+- **How:** As card #6.
+- **Then:** Card #12.
+- **Next by:** Sean
+- **Next:** T002, demo 3.
+- **Sean's part:** Light: 4 sub-items, 5 min.
+- **Duration:** Claude 30 min, Sean 5 min
+- **Can start:** now
+- **As of:** 2026-12-17 11:59
+- **ID:** W007
+
+### #9 Demo 4 (denseTraffic): Sean's open sub-items
+*Committed d813129; checked hidden, all passed after four fixes (counts include the ego, 301; a mark that never happens removed; timing words).*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** (a) the near tier is not really shown; (b) plays at about half real time; (c) at step 1 the ego is out of view but counted as "1 in full detail"; (d) the selector plot has a fixed size; (e) the end-of-run Command Window line was dropped.
+- **Why:** As card #6.
+- **How:** As card #6.
+- **Then:** Card #12.
+- **Next by:** Sean
+- **Next:** T002, demo 4.
+- **Sean's part:** Light: 5 sub-items, 5 min.
+- **Duration:** Claude 30 min, Sean 5 min
+- **Can start:** now
+- **As of:** 2026-12-17 11:59
+- **ID:** W008
+
+### #10 Demo 6 (pedestriansGate): Sean's open sub-items
+*Committed d81ce2d; checked hidden, all passed; claims checked against the drawn graphics.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** (a) the ego moves off at 6.5 s while walker 7 is still in its lane; (b) the gate arm rises to 83 degrees, not 90; (c) view angle 30 degrees instead of 40; (d) the step line is long and can carry two events; (e) the wording "nothing reacts".
+- **Why:** As card #6.
+- **How:** As card #6.
+- **Then:** Card #12.
+- **Next by:** Sean
+- **Next:** T002, demo 6.
+- **Sean's part:** Light: 5 sub-items, 5 min.
+- **Duration:** Claude 30 min, Sean 5 min
+- **Can start:** now
+- **As of:** 2026-12-17 11:59
+- **ID:** W010
+
+### #11 Demo 7 (pathLines): Sean's open sub-items
+*Committed 4b24aaa; checked hidden, all passed with no fixes; keeps real time.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** (a) the two side-by-side figures became panel (a), panel (b) and a side-by-side summary at 4 s; (b) the explanation picture has a lot of white sky and nearly square summary tiles; (c) the step line can carry two events; (d) one drawing function per panel kind.
+- **Why:** As card #6.
+- **How:** As card #6.
+- **Then:** Card #12.
+- **Next by:** Sean
+- **Next:** T002, demo 7.
+- **Sean's part:** Light: 4 sub-items, 5 min.
+- **Duration:** Claude 20 min, Sean 5 min
+- **Can start:** now
+- **As of:** 2026-12-17 11:59
+- **ID:** W011
+
+### #12 The panels branch is merged into main (MRG3)
+*9 commits on the panels branch (53b2a19 to 4b24aaa plus records); pushed with the records of 2026-12-17.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** Sean merges `claude/2026-12-17-AnimateCar3D-demoPanels`.
+- **Why:** Brings the navigator, the scenario split, the figure menu and the retold demos to main.
+- **How:** Claude posts MRG3 after card #3; Sean squash-merges on GitHub.
+- **Then:** Cards #13-#14.
+- **Next by:** Sean
+- **Next:** After cards #3, #4 and the fixes Sean wants before merging.
+- **Sean's part:** Light: 10 min.
+- **Duration:** Claude 10 min, Sean 10 min
+- **Can start:** after card #3
+- **Waits on:** cards #3, #4
+- **As of:** 2026-12-17 11:59
+- **ID:** W022
+
+### #13 Templates gets the KeepAxes field and an axes reset between panels
+*Needed by every 3D demo here; the local copy of the navigator has it, Templates does not.*
+- **Status:** Now
+- **Goal:** G1
+- **What:** A change request to Templates (`REQ_AnimateCar3D_W020`): (a) the optional panel field `KeepAxes` (kept graphics 0.04-0.08 s per frame against 0.7-1.4 s drawn from scratch, D025; test case 20015); (b) reset the axes when leaving a KeepAxes 3D panel, so a 2D panel after it does not inherit perspective, camera and lighting (each demo now works around it).
+- **Why:** One navigator in one place; AnimateCar3D's copy should come back to the Templates version.
+- **How:** Skill change-requests; no private content.
+- **Then:** When Templates releases it, AnimateCar3D takes the new copy.
+- **Next by:** Claude
+- **Next:** Write and send the request.
+- **Sean's part:** Unattended: nothing.
+- **Duration:** Claude 20 min, Sean 0 min
+- **Can start:** now
+- **As of:** 2026-12-17 11:59
+- **ID:** W020
+
+### #14 CarMesh3D's plotScene leaves sane axis limits
+*Found by three demo agents: after `fcn_CarMesh3D_plotScene` the axis limits are about ±9000 m, which breaks `exportgraphics` of these scenes (the explanation pictures needed workarounds).*
+- **Status:** Now
+- **Goal:** G1
+- **What:** A change request to CarMesh3D (`REQ_AnimateCar3D_W021`).
+- **Why:** Pictures for docs and review files come out wrong or need tricks.
+- **How:** Skill change-requests, with a small reproduction.
+- **Then:** A new CarMesh3D release, then the contract check.
+- **Next by:** Claude
+- **Next:** Write and send the request.
+- **Sean's part:** Unattended: nothing.
+- **Duration:** Claude 20 min, Sean 0 min
+- **Can start:** now
+- **As of:** 2026-12-17 11:59
+- **ID:** W021
+
+### #15 VDClass's release installs without its Claude files (check)
+*VDClass's receipt says Done, release VDClass_2026_12_11b. Only the install check is left.*
+- **Status:** Waiting
+- **Goal:** G3
+- **What:** Install VDClass_2026_12_11b hidden and check `Utilities\VDClass_2026_12_11b` has no Claude files; mark the receipt seen.
+- **Why:** Unblocks card #16.
+- **How:** On a new claude/ branch from main, after MRG3 or stacked on the panels branch.
+- **Then:** Card #16.
+- **Next by:** Sean
+- **Next:** Sean's go-ahead (Sean said "Not now" on 2026-12-15 03:38).
+- **Sean's part:** Light: say go.
+- **Duration:** Claude 10 min, Sean 1 min
+- **Can start:** on Sean's go
+- **As of:** 2026-12-17 11:59
+- **ID:** W017
+
+### #16 AnimateCar3D's body pitch and roll come from VDClass's helper
+*The helper is in VDClass (fcn_VD_calcBodyPitchRollFromAccel); AnimateCar3D still uses its own copy of the formula.*
+- **Status:** Blocked
+- **Goal:** G3
+- **What:** `fcn_AnimateCar3D_fillPathMotion` calls VDClass's helper; VDClass goes into `dependencies.json`; the contract check gains it.
+- **Why:** VDClass owns every vehicle-dynamics estimate (D017).
+- **How:** Pass SmoothTime = (number of rows smoothed) times the median time step, so the smoothing window stays as now; keep the local acceleration for the brake lights. Then all tests and demos hidden.
+- **Then:** A merge request to Sean.
+- **Next by:** Claude
+- **Next:** After card #15.
+- **Sean's part:** Light: review and merge, 10 min.
+- **Duration:** Claude 1 h, Sean 10 min
+- **Can start:** after card #15
+- **Waits on:** card #15
+- **As of:** 2026-12-17 11:59
+- **ID:** W015
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
-*Self-contained: files, items, options (recommended first), what each leads to.*
 - 
 
 ### Tests to run
-*T-step ranges and the design file they are in.*
-- 
+- T002 (card #4): Sean watches every demo on screen; sub-items on cards #6-#11.
 
 ## Bugs (open)
-*Full B-items are kept here until closed (skill debugging).*
 - 
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
-- 
+- L001 (Sean, 2026-12-17 09:52, Q027 B "Agent wording only") The night's agents caused about 30 permission prompts (`git -C`, PowerShell `-replace`/`Set-Content` on scratch files, `Get-Process` with extra columns, `Wait-Process`); one waited 87 min. Every workflow or agent prompt names these forms as forbidden, with the no-prompt replacement (plain `git`; Claude's Edit tool; no process checks; no waiting commands); no settings change. Also: at most one hidden MATLAB at a time per run (the 06:26 memory pause). → proposed layer: skill (workflow / unattended runs)
 
 ## Item notes
-*The old list's text of each item, kept as it was when the list became cards (2026-12-15), by ID; also the old list's two lines that were not items.*
-- Old "Now" line: Unattended night (D021): W016 and W018 committed (1af1b6c) and pushed on claude/2026-12-11-AnimateCar3D-hondaFit, which holds MRG1's commits too; one merge request for the morning (MRG2). W015 is blocked on VDClass (W017).
-- Old note over Medium: *W005-W012 (all Sean heavy): Sean's T001 found changes needed in each menu demo (D011, D013); what to change in each is still to be written down with Sean. Each is done inside W002 when its demo is retold (D014).*
-- W016 (Sean light) Demos use the 2009 Honda Fit Sport instead of CarMesh3D's 'sample' car and the Prius (all cars; vans and boxes stay; frame-rate test keeps the Prius); README GIFs remade — done when: all demos and tests pass hidden, GIFs under 20 MB committed, merged — links: D018, D019, D020; branch claude/2026-12-11-AnimateCar3D-hondaFit (stacked on MRG1's branch) — committed 1af1b6c, pushed; 3 test scripts and 8 demos pass hidden; 19 GIFs remade, largest 6.1 MB; waiting on Sean's merge (MRG2). Seen in the frames: the branching GIF's first frame (t = 0) shows no vehicle; the car appears later (for W006)
-- W015 (Blocked) fcn_AnimateCar3D_fillPathMotion calls VDClass's fcn_VD_calcBodyPitchRollFromAccel (VDClass_2026_12_11); VDClass in dependencies.json; the contract check gains it — done when: on a new branch after MRG1, all tests and demos pass hidden, merged — links: D017, W013 — blocked on VDClass (W017): its release zips still carry CLAUDE.md, .claude\ and Documents\Claude\, which the installer would put in Utilities\ (the W014 problem). Plan once unblocked: pass SmoothTime = smoothRows*median time step, so the window stays exactly round(0.5/TimeStep); keep `acceleration` for the brake lights
-- W017 (Blocked) VDClass release zips leave out Claude's files (a root .gitattributes with export-ignore, as CarMesh3D and DebugTools) — done when: VDClass's receipt names a release made after it — links: W015, W014 — waiting on VDClass: REQ_AnimateCar3D_W017 (sent 2026-12-11 02:58)
-- W002 (Sean heavy) Retell each demo in the narrated assertion-evidence style, one design doc per demo (as VDClass) — done when: every menu demo reworked and reviewed by Sean — links: W001, D014 (one demo end to end at a time, with that demo's W005-W012 changes folded in)
-- W005 Menu demo 1, examples (script_demo_AnimateCar3D_examples): Sean's changes — done when: changes listed with Sean, made, reviewed — links: D011, T001
-- W006 Menu demo 2, branching (script_demo_AnimateCar3D_branching): Sean's changes — done when: as W005 — links: D011, T001
-- W007 Menu demo 3, confederate (script_demo_AnimateCar3D_confederate): Sean's changes — done when: as W005 — links: D011, T001
-- W008 Menu demo 4, denseTraffic (script_demo_AnimateCar3D_denseTraffic): Sean's changes — done when: as W005 — links: D011, T001
-- W009 Menu demo 5, liveFolder (script_demo_AnimateCar3D_liveFolder): Sean's changes — done when: as W005 — links: D011, T001
-- W010 Menu demo 6, pedestriansGate (script_demo_AnimateCar3D_pedestriansGate): Sean's changes — done when: as W005 — links: D011, T001
-- W011 Menu demo 7, pathLines (script_demo_AnimateCar3D_pathLines): Sean's changes — done when: as W005 — links: D011, T001
-- W012 Menu demo 8, frameRate (script_demo_AnimateCar3D_frameRate): Sean's changes — done when: as W005 — links: D011, T001
-- W018 (Sean light) AnimateCar3D's own release zips leave out Claude's files: a root .gitattributes with export-ignore for CLAUDE.md, .claude and Documents/Claude (as CarMesh3D, DebugTools; the W014 problem, if another repo ever installs AnimateCar3D) — done when: committed, merged — links: W014, W017 — committed 1af1b6c (a copy of DebugTools' file; not checked with git check-attr, which would prompt); waiting on MRG2
-- W004 (Blocked) Stale header text in three functions — done when: merged — links: W001, D012 — headers fixed with revision entries, tests pass (2026-12-11 00:36); on claude/2026-12-10-AnimateCar3D-headers
+- W009, W012 (2026-12-17): the night's builders for liveFolder and frameRate were stopped by the memory pause; their notes stop at the design. Their uncommitted scripts and pictures are in the working tree.
+- W016, W018, W004 were merged with MRG2 (PR #2, main 68ae222) and moved to Finished.
+- Night notes for every piece: `C:\Users\snb10\Desktop\Claude\Project_AnimateCar3D\scratch\night_2026-12-17\`.
 
 ## Finished
+- [x] Night 2026-12-17 (D023-D028): navigator, menu and icons from Templates with KeepAxes (53b2a19); playScenario split into startScenario + drawScenarioFrame (7945fa6); figure menu (c02cc37); demos 1, 2, 3, 4, 6, 7 retold as panels, each checked hidden by a second agent (8787c5b, 32bcc9c, 7c98a5e, d813129, d81ce2d, 4b24aaa) (2026-12-17 11:59)
+- [x] W016 Every car in the demos and README GIFs is the Fit (merged with MRG2, 68ae222, 2026-12-17)
+- [x] W018 AnimateCar3D's release zips leave out its Claude files (merged with MRG2, 2026-12-17)
+- [x] W004 Three function headers fixed (merged with MRG2, 2026-12-17)
 - [x] W014 REQ_DebugTools_W049: install moved to CarMesh3D_2026_12_11_alpha, which has no CLAUDE.md, .claude\ or Documents\Claude\; contract 79 of 79; receipt Done (2026-12-11 02:30)
 - [x] W013 Body pitch/roll helper to VDClass: fcn_VD_calcBodyPitchRollFromAccel in VDClass_2026_12_11 (VDClass W091; inputs K x 1 columns); AnimateCar3D's use of it is W015 (D017) (2026-12-11 02:23)
 - [x] T001 Sean tried the demo menu: changes needed in each demo, now W005-W012 (D011, 2026-12-10)

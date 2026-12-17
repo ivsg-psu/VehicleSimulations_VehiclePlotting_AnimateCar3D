@@ -120,3 +120,27 @@ Affects: the demo conversion; Templates (change request, if needed).
 ## D026 · 2026-12-17 01:34 ET · Sean Brennan
 "B: Wait for main": the demo work starts on a new claude/ branch from main only after Sean merges MRG2 (claude/2026-12-11-AnimateCar3D-hondaFit).  ← Q021
 Affects: the demo conversion's start.
+
+## D027 · 2026-12-17 02:08 ET · Sean Brennan
+"A: Yes, split": fcn_AnimateCar3D_playScenario is split into fcn_AnimateCar3D_startScenario (draws ground, road and lane options into a given axes, no clf; returns a scenario state) and fcn_AnimateCar3D_drawScenarioFrame (camera, selector and player for one frame, in any order); playScenario stays as a wrapper whose behavior and test are unchanged.  ← Q022
+Why (measured 2026-12-17, hidden): a frame drawn from scratch takes 0.7-1.4 s, a frame that moves kept graphics 0.04-0.08 s; the navigator's KeepAxes field plus a one-frame call keeps animations at speed.
+Affects: Functions/ (two new functions and their tests; playScenario), every menu demo.
+
+## D028 · 2026-12-17 02:08 ET · Sean Brennan
+"B: All unattended": Sean leaves now; Claude does the split, demo 1, the menu and demos 2-8 alone tonight; everything is reviewed in the morning.  ← Q023
+Affects: branch claude/2026-12-17-AnimateCar3D-demoPanels; W002, W005-W012.
+
+## D029 · 2026-12-17 06:26 ET · Sean Brennan
+"Running out of memory" (the PC), then "A: Pause it now": the night run was stopped, its MATLABs ended.  ← Q024
+Affects: the night run; L001 (one MATLAB at a time).
+
+## D030 · 2026-12-17 06:26 ET · Sean Brennan
+"B: Claude closes 2:24 AM": Claude ended only the hung MATLAB from 02:24; the Dec 15 and Dec 16 MATLABs stay.  ← Q025
+
+## D031 · 2026-12-17 09:52 ET · Sean Brennan
+"C: Stop and commit now": the resumed run was stopped; the scenario split, the menu and the 6 checked demos were committed without the full test run; liveFolder, frameRate and the integrate step go to later work (W009, W012, W019).  ← Q026
+Affects: commits 7945fa6 to 4b24aaa.
+
+## D032 · 2026-12-17 09:52 ET · Sean Brennan
+"B: Agent wording only": the night's permission prompts are handled by naming the prompting command forms as forbidden in every agent prompt; no settings change.  ← Q027
+Affects: L001; every future workflow.
