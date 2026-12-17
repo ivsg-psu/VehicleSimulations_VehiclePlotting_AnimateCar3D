@@ -72,6 +72,18 @@
 %   %   % Templates repo's script_demo_Templates (D008); skipped under
 %   %   % matlab -batch unless a test scripts its answers
 %   % * .gitignore: the menu's memory, Data/answersSoFar_*.mat
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_AnimateCar3D
+%   % * The demo menu is now a figure, fcn_AnimateCar3D_demoMenu (copied
+%   %   % from the Templates repo, template v1.6), in place of the
+%   %   % Command Window menu of fcn_DebugTools_menuManageSelections.
+%   %   % demoList and flagShowDemoMenu are unchanged
+%   % * Answers given in advance for tests now come from
+%   %   % MATLABFLAG_ANIMATECAR3D_DEMO_MENU_RESPONSES (it was
+%   %   % MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES); runs that use it never
+%   %   % read or write the memory file
+%   %   % Data/answersSoFar_AnimateCar3D_demo.mat
 
 % TO-DO:
 %
@@ -198,16 +210,19 @@ disp('Welcome to the demo code for the AnimateCar3D library!')
 disp('(New to AnimateCar3D? Start with demo 1, the examples: the simplest uses, one call each.)')
 
 %% The demo menu
-% A menu, in the Command Window, of the demos in the DemoScripts folder:
-% type an option's number and press Enter. Each option says about how long
-% it takes. The menu runs the demo in the base workspace, so its results
-% are there afterward, then prints the one line that runs it outside the
-% menu, so it can be copied. q leaves the menu; s clears the "shown"
-% marks. The menu remembers which demos were shown in
-% Data/answersSoFar_AnimateCar3D_demo.mat (git-ignored). It needs a person
-% at the keyboard, so it is skipped when MATLAB was started with -batch,
-% unless a test gives it scripted answers (see below). Copied from the
-% Templates repo's script_demo_Templates (its rules for demo scripts:
+% A menu, in its own figure, of the demos in the DemoScripts folder
+% (fcn_AnimateCar3D_demoMenu, in Functions): click a demo, or type its
+% number. Each says about how long it takes. Each demo is one script that
+% plays its work as panels in one figure, named with the demo's number.
+% The menu runs it in the base workspace, so its results are there
+% afterward, then prints the one line that runs it outside the menu, so it
+% can be copied. Enter runs the next demo not yet shown; "Play all" runs
+% every demo not yet shown; "Start over" clears the "shown" marks; "Close"
+% (or q) closes the menu. The menu remembers which demos were shown in
+% Data/answersSoFar_AnimateCar3D_demo.mat (git-ignored). It needs a
+% person, so it is skipped when MATLAB was started with -batch, unless a
+% test gives it answers in advance (see below). Copied from the Templates
+% repo's script_demo_Templates (its rules for demo scripts:
 % Errata_MATLAB_Templates, Documents/Documentation_Templates_DemoScripts.md).
 
 % EDIT HERE: false skips the menu (for example, to only install)
@@ -227,47 +242,22 @@ demoList = {
 	};
 
 if flagShowDemoMenu
-	% One menu entry per demo, then "s" and "q"
-	demoMenu = struct('MenuChar', cell(1,size(demoList,1)));
-	for ith_demo = 1:size(demoList,1)
-		demoMenu(ith_demo).MenuChar = sprintf('%.0f', ith_demo);
-		demoMenu(ith_demo).Text = sprintf('%s (%s)', demoList{ith_demo,2}, demoList{ith_demo,3});
-		% Tells the demo its option number (for its figure's title), runs
-		% it in the base workspace, marks it shown, then prints the one
-		% line that runs it outside the menu and keeps it on screen until a
-		% key is pressed. The menu passes this text through sprintf, so it
-		% holds no % or \
-		demoMenu(ith_demo).FunctionSubmission = sprintf(['assignin(''base'',''demoMenuChoice'',''%s''); ' ...
-			'evalin(''base'',''%s''); answers{%.0f} = ''shown''; ' ...
-			'disp('' ''); disp(''The previous demonstration can be run outside the menu via the following command:''); ' ...
-			'disp(''    %s''); disp('' ''); disp(''Press any key to return to the menu.''); pause;'], ...
-			demoMenu(ith_demo).MenuChar, demoList{ith_demo,1}, ith_demo, demoList{ith_demo,1});
-	end
-	demoMenu(end+1).MenuChar = 's';
-	demoMenu(end).Text = 'Start over: clear the "shown" marks';
-	demoMenu(end).FunctionSubmission = 'answers = cell(size(answers));';
-	demoMenu(end+1).MenuChar = 'q';
-	demoMenu(end).Text = 'Quit the menu';
-	demoMenu(end).FunctionSubmission = 'flag_exitMain = 1;';
-	[demoMenu.AnswerDefault] = deal(' ');
-	[demoMenu.FunctionMore] = deal('');
-	[demoMenu.isAllowableMenuOption] = deal(true);
-	[demoMenu.AssignmentString] = deal('AnimateCar3D_demo');
-	% No line submits anything, so "s" (start over) never asks "Do you
-	% really want to submit this?"; Enter, once every demo has been shown,
-	% picks "q" (these two fields need DebugTools 2026_12_07b or later;
-	% the bootstrap installs the newest release)
-	[demoMenu.IsSubmit] = deal(false);
-	[demoMenu.IsDefaultWhenDone] = deal(false);
-	demoMenu(end).IsDefaultWhenDone = true;
-
-	% Under matlab -batch no one can type, so the menu is skipped, unless a
-	% test has listed the answers in MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES
-	% (for example '3|q': run demo 3, then quit)
-	if batchStartupOptionUsed && isempty(getenv('MATLABFLAG_DEBUGTOOLS_MENU_RESPONSES'))
+	% Under matlab -batch no one can click, so the menu is skipped, unless
+	% a test has given the answers in MATLABFLAG_ANIMATECAR3D_DEMO_MENU_RESPONSES
+	% (for example '3|q': run demo 3, then close; '' between two bars is
+	% Enter). Answers given that way never read or write the memory file,
+	% so a test leaves a person's marks as they were.
+	menuResponses = getenv('MATLABFLAG_ANIMATECAR3D_DEMO_MENU_RESPONSES');
+	if batchStartupOptionUsed && isempty(menuResponses)
 		fprintf(1,'The demo menu is skipped: MATLAB was started with -batch, so no one can answer it.\n');
 	else
-		fcn_DebugTools_menuManageSelections(demoMenu);
+		if isempty(menuResponses)
+			menuMemoryFile = fullfile(filepath, 'Data', 'answersSoFar_AnimateCar3D_demo.mat');
+		else
+			menuMemoryFile = '';
+		end
+		fcn_AnimateCar3D_demoMenu(demoList, MenuTitle=sprintf('%s demos', repoSettings.RepoShortName), ...
+			MemoryFile=menuMemoryFile, Responses=menuResponses);
 	end
 end
 
