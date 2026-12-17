@@ -1,5 +1,5 @@
 # Work queue: AnimateCar3D
-**ID ledger: next W023 · Q028 · S001 · D033 · T003 · B001 · L002 · R001**
+**ID ledger: next W023 · Q030 · S001 · D035 · T003 · B001 · L002 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md). The start-up hook shows each card down to "Item notes"; keep what an agent must see at start above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -19,7 +19,7 @@
 - **contract check**: `fcn_AnimateCar3D_checkCarMesh3D`, which checks that the installed CarMesh3D still has everything AnimateCar3D uses.
 
 ## Priorities
-*As of: 2026-12-17 11:59. Order set for Sean's review of 2026-12-17 (renumbered). Cards #1-#3 can run unattended; #4 is Sean's.*
+*As of: 2026-12-17 12:35. Order set for Sean's review of 2026-12-17 (renumbered). Today's unattended bite: cards #1-#3, in a fresh session after the PC reboot (D033, D034); #4 is Sean's.*
 
 ### #1 Demo 5 (liveFolder) works in the panel navigator, and is checked
 *The night's builder started it; its notes stop at the design, so the script's state is unknown. Not committed.*

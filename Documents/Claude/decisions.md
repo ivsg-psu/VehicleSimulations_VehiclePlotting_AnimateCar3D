@@ -144,3 +144,10 @@ Affects: commits 7945fa6 to 4b24aaa.
 ## D032 · 2026-12-17 09:52 ET · Sean Brennan
 "B: Agent wording only": the night's permission prompts are handled by naming the prompting command forms as forbidden in every agent prompt; no settings change.  ← Q027
 Affects: L001; every future workflow.
+
+## D033 · 2026-12-17 12:35 ET · Sean Brennan
+Q028 A, in Sean's words: "Sean is shutting down agents now, but it may be many hours before a good stopping point is reached for all of them." The PC is rebooted before unattended work restarts; no MATLAB work here until then.  ← Q028
+
+## D034 · 2026-12-17 12:35 ET · Sean Brennan
+"A: #1-#3": the bite for today's unattended work is cards #1-#3 (finish and check demos 5 liveFolder and 8 frameRate, then all 8 together with the doc fixes, push), in a fresh session after the reboot.  ← Q029
+Affects: W009, W012, W019.
