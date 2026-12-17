@@ -1,0 +1,2 @@
+Measuring is ON for this repo (Kit W095, Sean's Q278 A, 2026-12-16): the kit's hook kit_event_log.sh adds one line per session start, message, tool call, permission prompt and compaction to %USERPROFILE%\Desktop\Claude\Metrics\events_<PC>.tsv.
+It keeps no message text, tool input or file contents. To turn measuring off, remove this file.

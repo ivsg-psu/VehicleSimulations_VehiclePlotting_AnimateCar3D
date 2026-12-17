@@ -103,3 +103,20 @@ Affects: W015, W016, W002 (plan drafts only: W005-W012 need Sean's list of chang
 ## D022 · 2026-12-15 02:03 ET · Sean Brennan
 "A: Yes, as written": the work queue's three goals stand as Claude drafted them (G1 clear many-object animations with real-looking vehicles; G2 every menu demo retold and reviewed; G3 libraries only as clean releases, dynamics from VDClass).  ← Q018
 Affects: work_queue.md Goals; every card's Goal field.
+
+## D023 · 2026-12-17 01:30 ET · Sean Brennan
+"Let's set up work tonight to fix demos, to run unattended. Please see the updated tool for demos for both the demo level implementation (play/pause/step/next panel) and for the demo menu itself. Let's shift over to this format as our first goal."
+How applied: the tool is Templates v1.6 (fcn_Templates_demoPanels, fcn_Templates_demoMenu, fcn_Templates_demoIcon; Templates' Documentation_Templates_DemoScripts.md §3-§7). Moving every menu demo and the menu to it becomes the first goal.
+Affects: work_queue.md Goals and cards; W002, W005-W012; script_demo_AnimateCar3D.m; DemoScripts/.
+
+## D024 · 2026-12-17 01:34 ET · Sean Brennan
+"B: Format and content": tonight's unattended work moves the eight menu demos and the menu to the panel format AND changes what each demo shows, on Claude's judgement; Sean reviews in the morning. Supersedes D014 (one demo end to end with Sean before the next) for this work.  ← Q019
+Affects: W002, W005-W012.
+
+## D025 · 2026-12-17 01:34 ET · Sean Brennan
+"A: Pilot, then decide": Claude converts demo 1 first and times one frame drawn from scratch under the navigator (which deletes the axes' graphics before each step, while fcn_AnimateCar3D_playScene keeps and moves them); if too slow, Claude sends Templates a change request for an optional "keep the axes" panel field and uses a local copy meanwhile.  ← Q020
+Affects: the demo conversion; Templates (change request, if needed).
+
+## D026 · 2026-12-17 01:34 ET · Sean Brennan
+"B: Wait for main": the demo work starts on a new claude/ branch from main only after Sean merges MRG2 (claude/2026-12-11-AnimateCar3D-hondaFit).  ← Q021
+Affects: the demo conversion's start.
